@@ -519,6 +519,8 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
   .content {
     padding: 80px clamp(28px, 6vw, 96px) 160px;
     max-width: 960px;
+    min-width: 0;
+    width: 100%;
   }
   @media screen {
     /* Grid items must shrink below their intrinsic text/image width at reader zoom. */
@@ -759,6 +761,8 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
     font-size: var(--lab-type-body); color: var(--ink-2);
     line-height: 1.55; max-width: var(--measure);
   }
+  .situation-framing > :first-child { margin-top: 0; }
+  .situation-framing > :last-child { margin-bottom: 0; }
 
   /* ---------- Pre-grid (Objectives + Prerequisites) ---------- */
   .pre-grid {
@@ -1383,6 +1387,18 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
      Use horizontal-only padding; em keeps it proportional to the font token. */
   .config-card td code { padding: 0 0.35em; border-radius: 0.25em; }
 
+  /* A config field whose value is a multi-line block cannot live in a table cell.
+     ##### renders it as another row of the same definition list — same label
+     typography as td:first-child, with a rule above it, so it reads as a field
+     rather than as bold body text that wandered in. */
+  .config-card .config-field {
+    margin: 0; padding: 14px 0 0;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-label); font-weight: 400;
+    color: var(--muted); font-size: 13px; letter-spacing: normal;
+  }
+  .config-card .config-field + pre { margin-top: 8px; }
+
   /* ---------- Diagram placeholder ---------- */
   .diagram-card {
     margin: 0 0 24px;
@@ -1471,6 +1487,9 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
   ul.steps .step-body {
     font-size: var(--lab-type-body); color: var(--ink-2); line-height: inherit;
   }
+  /* Block bodies start at the instruction baseline, beside the step toggle. */
+  .step-body > :first-child { margin-top: 0; }
+  .step-body > :last-child { margin-bottom: 0; }
   ul.steps .step-body strong { color: var(--ink); font-weight: 600; }
   ul.steps li.step.is-done .step-body {
     color: var(--muted); text-decoration: line-through;
@@ -1543,7 +1562,15 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
     font-weight: 700;
   }
   article.task.is-verified .verifier::before { content: '✓ Check your work'; color: var(--accent); }
-  .verifier-prose { color: var(--ink-2); }
+
+  .verifier-prose {
+    color: var(--ink-2);
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .verifier-prose > :first-child { margin-top: 0; }
+  .verifier-prose > :last-child { margin-bottom: 0; }
 
   /* ---------- Takeaway ---------- */
   .task-takeaway {
@@ -1899,6 +1926,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
     .solution-guide-section { order: 9; }
     .closer       { order: 10; }
     .print-colophon { order: 11; }
+    .scorm-watermark { order: 12; }
 
     /* ── Print cover — traditional document/book style ── */
     .print-cover { display: flex; flex-direction: column; justify-content: center; min-height: 80vh; padding: 0; }
@@ -2434,12 +2462,153 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
   :root[data-format="print"] .toc-block { margin-bottom: 22pt; }
   :root[data-format="print"] .toc-section-h { font-family: var(--font-label); font-size: 8pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 0 0 8pt; padding-bottom: 4pt; border-bottom: 0.5pt solid var(--rule); }
   :root[data-format="print"] .toc-list { list-style: none; padding: 0; margin: 0; }
+
+/* ── Cross-lab measurement workbook ─────────────────────────────────────── */
+/* Component-scoped status colours. Deliberately NOT promoted to academy-tokens.css:
+   the kit has no status ramp yet, and inventing one globally is a design decision.
+   Amber, not red, for "not started" — an untouched question is a to-do, not an error. */
+.measurement-workbook{--mw-done:var(--ac-green-100,#235655);--mw-done-bg:var(--ac-violet-50,#EEE6FF);--mw-todo:#8A5200;--mw-todo-bg:#FFF6E5;}
+.measurement-workbook{margin:24px 0;max-width:var(--measure);border:1px solid var(--rule);border-radius:12px;background:var(--paper);overflow:hidden;}
+.measurement-workbook--workspace{border:0;border-radius:0;background:transparent;overflow:visible;scroll-margin-top:12px;}
+.measurement-workbook-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:18px 20px 14px;border-bottom:1px solid var(--rule);background:var(--accent-soft);}
+.measurement-workbook--workspace .measurement-workbook-head{border:1px solid var(--rule);border-radius:12px 12px 0 0;}
+.measurement-workbook-label{font-family:var(--font-label);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;}.measurement-workbook h4{margin:4px 0 0;font-family:var(--font-display);font-size:21px;font-weight:500;line-height:1.15;}.measurement-workbook-head p{margin:7px 0 0;color:var(--ink-2);}.measurement-save-state{font-family:var(--font-label);font-size:11px;letter-spacing:.04em;color:var(--muted);white-space:nowrap;}
+.measurement-workbook-status{display:flex;flex:none;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;}.measurement-progress{color:var(--ac-violet-300);font-family:var(--font-label);font-size:12px;letter-spacing:.04em;white-space:nowrap;}
+.measurement-watch{margin:0;padding:9px 14px;border-left:3px solid var(--ac-violet-300);background:color-mix(in srgb,var(--ac-violet-300) 7%,transparent);color:var(--muted);font-family:var(--font-body);font-size:12.5px;line-height:1.45;}
+.measurement-question-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:7px;padding:14px 16px;border-bottom:1px solid var(--rule);}.measurement-question-tabs button{min-height:56px;padding:7px 8px;border:1px solid var(--rule);border-radius:7px;background:transparent;color:var(--ink);font-family:var(--font-label);font-size:11px;text-align:left;cursor:pointer;}.measurement-question-tabs button[aria-selected="true"]{border-color:var(--ac-violet-300);box-shadow:inset 0 0 0 1px var(--ac-violet-300);}.measurement-question-tabs small{display:block;margin-top:4px;color:var(--muted);font-family:var(--font-body);font-size:11px;line-height:1.2;}
+.measurement-workbook--workspace .measurement-question-tabs{border-right:1px solid var(--rule);border-left:1px solid var(--rule);background:color-mix(in srgb,var(--paper) 96%,transparent);}
+.measurement-workbook--task-panels .measurement-question-tabs{position:sticky;top:0;z-index:6;box-shadow:0 5px 14px color-mix(in srgb,var(--ink) 7%,transparent);backdrop-filter:blur(8px);}
+.measurement-question-tabs button:focus-visible{outline:3px solid color-mix(in srgb,var(--ac-violet-300) 35%,transparent);outline-offset:2px;}
+/* Per-question completion state. The status text already says the same thing, so
+   the tint and glyph are a scanning aid rather than the only signal. */
+.measurement-question-tabs button[data-state="done"]{border-color:var(--mw-done);background:var(--mw-done-bg);color:#123D3A;}
+.measurement-question-tabs button[data-state="done"] small{color:var(--mw-done);font-weight:700;}
+.measurement-question-tabs button[data-state="partial"]{border-color:var(--ac-violet-300);}
+.measurement-question-tabs button[data-state="partial"] small{color:var(--ac-violet-300);}
+.measurement-question-tabs button[data-state="empty"]{border-color:var(--mw-todo);background:var(--mw-todo-bg);color:#3D2B10;}
+.measurement-question-tabs button[data-state="empty"] small{color:var(--mw-todo);}
+.measurement-question-tabs small::before{content:'';display:inline-block;width:6px;height:6px;margin-right:5px;border:1px solid currentColor;border-radius:50%;vertical-align:middle;}
+.measurement-question-tabs button[data-state="done"] small::before{background:currentColor;}
+.measurement-question-tabs button[data-state="partial"] small::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%);}
+.measurement-workbook-viewport{overflow:visible;}
+.measurement-workbook--workspace .measurement-workbook-viewport{border-style:solid;border-width:0 1px 1px;border-color:var(--rule);border-radius:0 0 12px 12px;background:var(--paper);overflow:visible;}
+.measurement-task-deck{position:relative;margin-top:34px;padding:0 0 0 18px;border-left:2px solid color-mix(in srgb,var(--ac-violet-300) 38%,var(--rule));}
+.measurement-task-deck::before{position:absolute;top:-34px;left:-2px;height:34px;border-left:2px solid color-mix(in srgb,var(--ac-violet-300) 38%,var(--rule));content:'';}
+.measurement-task-panel[hidden]{display:none;}
+.measurement-task-panel:not([hidden]){animation:measurement-panel-in .18s ease-out;}
+.measurement-details-kicker{display:flex;align-items:center;gap:9px;margin:0 0 8px -19px;color:var(--ac-violet-300);font-family:var(--font-label);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}.measurement-details-kicker::before{width:9px;height:9px;flex:none;border:2px solid var(--paper);border-radius:50%;background:var(--ac-violet-300);box-shadow:0 0 0 1px var(--ac-violet-300);content:'';}.measurement-details-kicker strong{font-size:11px;letter-spacing:.12em;}.measurement-details-kicker span:last-child{margin-left:auto;color:var(--muted);}
+@keyframes measurement-panel-in{from{opacity:.45;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.measurement-task-context{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;background:var(--ac-violet-50,#EEE6FF);color:var(--ac-violet-300);font-family:var(--font-label);font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;}
+.measurement-task-panel article.task-measurement{padding:10px 0 18px;}
+.measurement-task-panel article.task-measurement .task-head{margin-top:0;}
+.measurement-task-panel article.task-measurement .task-title,.measurement-task-panel article.task-measurement .task-id{font-size:24px;}
+.measurement-task-panel article.task-measurement .task-hook{font-size:17px;line-height:1.55;}
+.measurement-run-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:8px 0 28px;padding-top:16px;border-top:1px solid var(--rule);}.measurement-run-nav button{justify-self:start;padding:8px 11px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ac-violet-300);font-family:var(--font-label);font-size:11px;font-weight:700;cursor:pointer;}.measurement-run-nav button:last-child{justify-self:end;}.measurement-run-nav button:hover:not(:disabled){border-color:var(--ac-violet-300);background:var(--ac-violet-50,#EEE6FF);}.measurement-run-nav button:disabled{visibility:hidden;}.measurement-run-nav span{color:var(--muted);font-family:var(--font-label);font-size:11px;letter-spacing:.04em;}
+.measurement-record-footer{padding:16px;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--accent-soft) 35%,var(--paper));}.measurement-record-footer:empty{display:none;}
+.measurement-phase-pointer{margin:-12px 0 24px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--accent-soft);color:var(--muted);font-size:13px;}.measurement-phase-pointer a{color:var(--ac-violet-300);font-family:var(--font-label);font-weight:700;}
+.measurement-question-panel{padding:16px;border-top:1px solid var(--rule);background:color-mix(in srgb,var(--accent-soft) 35%,var(--paper));}.measurement-console-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);gap:12px;}.measurement-stage{min-width:0;padding:13px;border:1px solid var(--rule);border-radius:9px;background:var(--paper);}.measurement-stage--record{grid-column:1/-1;}.measurement-stage-label{margin:0 0 10px;color:var(--ac-violet-300);font-family:var(--font-label);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;}.measurement-question{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}.measurement-question p{margin:0;font-family:var(--font-display);font-size:17px;line-height:1.35;}.measurement-stage--watch{background:color-mix(in srgb,var(--ac-violet-50,#EEE6FF) 45%,var(--paper));}.measurement-stage--watch .measurement-watch{padding:0;border:0;background:transparent;color:var(--ink-2);font-size:13px;}.measurement-copy{flex:none;padding:7px 10px;border:1px solid var(--ac-violet-300);border-radius:5px;background:transparent;color:var(--ac-violet-300);font-family:var(--font-label);font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer;}
+.measurement-setup{margin:10px 0 0;padding-top:9px;border-top:1px dashed var(--rule);color:var(--ink-2);font-family:var(--font-label);font-size:11px;font-weight:700;letter-spacing:.025em;line-height:1.45;}
+.measurement-entry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px;}.measurement-field{display:block;grid-column:span 3;font-family:var(--font-label);font-size:11px;letter-spacing:.04em;color:var(--ink-2);}/* Metric fields are selected by class, NOT by position. The learner-chosen question
+   inserts a wording field first, and a :nth-child(-n+3) rule used to knock
+   "Context used" out of the row whenever it did. */
+/* Bottom-align the metric inputs. Their labels are short now, but a label that
+   wraps must not push its input out of line with the two beside it. */
+.measurement-field-metric{grid-column:span 1;align-self:end;}.measurement-field-wide{grid-column:span 3;}
+.measurement-starter{grid-column:span 3;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px 12px;margin-top:8px;}
+.measurement-help{flex:none;padding:7px 10px;border:1px dashed var(--ac-violet-300);border-radius:5px;background:transparent;color:var(--ac-violet-300);font-family:var(--font-label);font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer;}
+.measurement-help:hover{background:var(--ac-violet-50,#EEE6FF);}
+.measurement-starter p{margin:0;color:var(--ink-2);font-size:12px;line-height:1.35;}
+.measurement-starter-tray{grid-column:1/-1;padding:12px 13px;border:1px solid color-mix(in srgb,var(--ac-violet-300) 45%,var(--rule));border-radius:8px;background:color-mix(in srgb,var(--ac-violet-50,#EEE6FF) 35%,var(--paper));box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 7%,transparent);}.measurement-starter-tray[hidden],.measurement-starter-feedback[hidden]{display:none;}.measurement-starter-label{display:block;margin-bottom:6px;color:var(--ac-violet-300);font-family:var(--font-label);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}.measurement-starter .measurement-starter-preview{color:var(--ink);font-family:var(--font-display);font-size:15px;line-height:1.4;}.measurement-starter-actions{display:flex;gap:8px;margin-top:11px;}.measurement-starter-actions button,.measurement-starter-feedback button{padding:7px 10px;border:1px solid var(--ac-violet-300);border-radius:5px;background:var(--paper);color:var(--ac-violet-300);font-family:var(--font-label);font-size:11px;font-weight:700;cursor:pointer;}.measurement-starter-actions .measurement-starter-use{background:var(--ac-violet-300);color:var(--paper);}.measurement-starter-feedback{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:var(--mw-done);font-family:var(--font-label);font-size:11px;font-weight:700;}.measurement-starter-feedback button{padding:2px 5px;border:0;background:transparent;text-decoration:underline;}
+.measurement-field span{display:block;margin-bottom:5px;}.measurement-field input,.measurement-field textarea,.measurement-field select{box-sizing:border-box;width:100%;border:1px solid var(--rule);border-radius:5px;background:var(--paper);color:var(--ink);font:400 14px var(--font-body);letter-spacing:normal;padding:8px;}.measurement-field textarea{min-height:70px;resize:vertical;line-height:1.4;}.measurement-field select{min-height:38px;cursor:pointer;}.measurement-field-outcome{margin-top:2px;padding:11px 12px;border-left:3px solid var(--ac-violet-300);border-radius:5px;background:color-mix(in srgb,var(--ac-violet-50,#EEE6FF) 25%,var(--paper));}.measurement-field-outcome>span{font-weight:700;letter-spacing:.015em;}
+.measurement-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}.measurement-column{padding:14px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);}.measurement-column h5{margin:0;font-family:var(--font-body);font-size:15px;font-weight:700;}.measurement-column>p{margin:3px 0 12px;color:var(--muted);font-size:13px;}.measurement-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 14px;}.measurement-metric{padding:8px;background:var(--accent-soft);border:1px solid var(--rule);}.measurement-metric span,.measurement-readout span{display:block;font-family:var(--font-label);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);}.measurement-metric strong{display:block;margin-top:3px;font-size:14px;font-weight:700;}.measurement-metric em{display:block;margin-top:3px;color:var(--ac-violet-300);font-family:var(--font-label);font-size:10px;font-style:normal;}.measurement-readout{margin:12px 0;}.measurement-readout p{margin:4px 0 0;font-size:13px;line-height:1.4;}
+/* Matrix comparison: the earlier reading is visibly reference-only, the current
+   run is the active entry surface, and each delta stays on the same metric row. */
+.measurement-comparison-roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px;}.measurement-comparison-role{padding:12px 14px;border:1px solid var(--rule);border-radius:8px;background:color-mix(in srgb,var(--muted) 7%,var(--paper));}.measurement-comparison-role--entry{border-color:color-mix(in srgb,var(--ac-violet-300) 65%,var(--rule));background:color-mix(in srgb,var(--ac-violet-300) 16%,var(--paper));}.measurement-comparison-role>span{color:var(--muted);font-family:var(--font-label);font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;}.measurement-comparison-role--entry>span{color:var(--ac-violet-300);}.measurement-comparison-role h5{margin:5px 0 0;font-size:15px;}.measurement-comparison-role p{margin:3px 0 0;color:var(--muted);font-size:12px;}
+.measurement-comparison-matrix{overflow:hidden;border:1px solid var(--rule);border-radius:9px;background:var(--paper);}.measurement-comparison-row{display:grid;grid-template-columns:minmax(115px,.75fr) repeat(3,minmax(120px,1fr));align-items:stretch;border-top:1px solid var(--rule);}.measurement-comparison-row:first-child{border-top:0;}.measurement-comparison-row>div,.measurement-comparison-row>strong{min-width:0;padding:10px 12px;border-left:1px solid var(--rule);}.measurement-comparison-row>:first-child{border-left:0;}.measurement-comparison-row--head{background:var(--accent-soft);color:var(--muted);font-family:var(--font-label);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}.measurement-comparison-metric{display:flex;align-items:center;color:var(--ink-2);font-family:var(--font-label);font-size:11px;font-weight:700;}.measurement-comparison-reference{display:flex;align-items:center;background:color-mix(in srgb,var(--muted) 7%,var(--paper));color:var(--ink-2);font-size:14px;}.measurement-comparison-entry{display:flex;align-items:center;background:color-mix(in srgb,var(--ac-violet-300) 12%,var(--paper));}.measurement-matrix-entry{width:100%;margin:0;padding:0;border:0;background:transparent;}.measurement-matrix-entry>span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}.measurement-matrix-entry input,.measurement-matrix-entry select{border-color:color-mix(in srgb,var(--ac-violet-300) 55%,var(--rule));background:var(--paper);}.measurement-comparison-delta,.measurement-comparison-outcome{border:0;background:transparent;}.measurement-comparison-delta span{display:none;}.measurement-comparison-delta strong,.measurement-comparison-outcome strong{display:block;margin:0;color:var(--ac-violet-300);}.measurement-comparison-delta em,.measurement-comparison-outcome em{display:block;margin-top:3px;color:var(--ink-2);font-family:var(--font-label);font-size:10px;font-style:normal;line-height:1.3;}.measurement-comparison-outcome{display:flex;flex-direction:column;justify-content:center;}.measurement-comparison-outcome[data-state="failed"] strong{color:var(--mw-partial);}.measurement-comparison-outcome[data-state="unverified"] strong{color:var(--muted);}
+.measurement-aggregate{margin-top:14px;padding:14px;border:1px solid color-mix(in srgb,var(--ac-violet-300) 32%,var(--rule));border-radius:9px;background:color-mix(in srgb,var(--ac-violet-50,#EEE6FF) 28%,var(--paper));}.measurement-aggregate-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:10px;}.measurement-aggregate-title{color:var(--ac-violet-300);font-family:var(--font-label);font-size:12px;letter-spacing:.035em;}.measurement-aggregate-head p,.measurement-aggregate-caution{margin:0;color:var(--muted);font-size:12px;}.measurement-aggregate-table{overflow:hidden;border:1px solid var(--rule);border-radius:7px;background:var(--paper);}.measurement-aggregate-row{display:grid;grid-template-columns:minmax(110px,.75fr) repeat(2,minmax(110px,1fr));}.measurement-aggregate-row+.measurement-aggregate-row{border-top:1px solid var(--rule);}.measurement-aggregate-row>*{padding:8px 10px;border-left:1px solid var(--rule);}.measurement-aggregate-row>*:first-child{border-left:0;}.measurement-aggregate-row--head{background:var(--accent-soft);color:var(--muted);font-family:var(--font-label);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}.measurement-aggregate-metric{font-family:var(--font-label);font-size:11px;font-weight:700;}.measurement-aggregate-row strong{font-size:14px;}.measurement-aggregate-row--outcome{background:color-mix(in srgb,var(--ac-violet-50,#EEE6FF) 20%,var(--paper));}.measurement-aggregate-row--outcome strong{color:var(--ac-violet-300);}.measurement-aggregate-caution{margin-top:9px;font-weight:700;}
+/* A pasted LLM answer runs to paragraphs; cap it so it cannot push the enhanced
+   column's form below the fold. Scroll, not a disclosure — seeing both answers at
+   once is the whole point of the comparison. */
+.measurement-readout-long p{max-height:190px;overflow-y:auto;padding:8px 10px;border:1px solid var(--rule);border-radius:5px;background:var(--accent-soft);white-space:pre-wrap;}
+/* Read-only metric boxes: "Completion time" and "Context used" wrap at this width
+   and "Tool calls" does not, so pin the value to the bottom of the box. Without this
+   the three values sit at three different heights — the same defect as the metric
+   inputs, one column over. */
+.measurement-metric--value{display:flex;flex-direction:column;justify-content:space-between;}
+/* Summary placement — every question at once, read-only, deltas pre-calculated. */
+.measurement-summary{padding:16px;display:grid;gap:14px;}
+.measurement-summary-row{padding:14px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);}
+.measurement-summary-head h5{margin:0;font-family:var(--font-label);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.measurement-summary-head p{margin:4px 0 0;font-family:var(--font-display);font-size:17px;line-height:1.3;}
+.measurement-summary-row .measurement-metrics{margin:12px 0;}
+.measurement-summary-criteria{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.measurement-summary-criteria .measurement-readout{margin:0;}
+.measurement-hint{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px;}
+.measurement-hint summary{cursor:pointer;font-family:var(--font-label);font-size:11px;letter-spacing:.04em;font-weight:700;color:var(--ac-violet-300);}
+.measurement-hint p{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2);}
+@media(max-width:700px){.measurement-summary-criteria{grid-template-columns:1fr;}}
+@media(max-width:700px){.measurement-workbook-head,.measurement-question{align-items:flex-start;flex-direction:column;}.measurement-workbook-status{align-items:flex-start;text-align:left;}.measurement-question-tabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;}.measurement-question-tabs button{flex:0 0 145px;scroll-snap-align:start;}.measurement-console-grid{grid-template-columns:1fr;}.measurement-stage--record{grid-column:1;}.measurement-entry,.measurement-columns,.measurement-comparison-roles{grid-template-columns:1fr;}.measurement-field,.measurement-field-metric,.measurement-field-wide,.measurement-starter{grid-column:span 1;}.measurement-starter{grid-template-columns:1fr;align-items:start;gap:7px;}.measurement-starter-tray,.measurement-starter-feedback{grid-column:1;}.measurement-starter-actions{align-items:stretch;flex-direction:column;}.measurement-metrics{grid-template-columns:1fr;}.measurement-save-state{white-space:normal;}.measurement-details-kicker{align-items:flex-start;flex-wrap:wrap;}.measurement-details-kicker span:last-child{width:100%;margin-left:20px;}.measurement-run-nav{grid-template-columns:1fr 1fr;}.measurement-run-nav span{grid-column:1/-1;grid-row:1;text-align:center;}.measurement-run-nav button{grid-row:2;}.measurement-comparison-matrix{overflow:visible;border:0;background:transparent;}.measurement-comparison-row--head{display:none;}.measurement-comparison-row{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;overflow:hidden;border:1px solid var(--rule);border-radius:8px;}.measurement-comparison-row:first-child+.measurement-comparison-row{margin-top:0;}.measurement-comparison-row>div,.measurement-comparison-row>strong{padding:9px;border-top:1px solid var(--rule);}.measurement-comparison-row>:first-child{border-top:0;}.measurement-comparison-metric{grid-column:1/-1;border-left:0;background:var(--accent-soft);}.measurement-comparison-reference,.measurement-comparison-entry,.measurement-comparison-delta,.measurement-comparison-outcome{position:relative;display:block;padding-top:30px!important;border-left:1px solid var(--rule)!important;}.measurement-comparison-reference{border-left:0!important;}.measurement-comparison-reference::before,.measurement-comparison-entry::before,.measurement-comparison-delta::before,.measurement-comparison-outcome::before{position:absolute;top:8px;left:9px;color:var(--muted);font-family:var(--font-label);font-size:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;content:attr(data-label);}.measurement-aggregate-head{align-items:flex-start;flex-direction:column;gap:4px;}.measurement-aggregate-row{grid-template-columns:minmax(90px,.8fr) repeat(2,minmax(80px,1fr));}.measurement-aggregate-row>*{padding:7px;font-size:10px;}}@media(prefers-reduced-motion:reduce){.measurement-task-panel:not([hidden]){animation:none;}}@media print{.measurement-workbook{display:none!important;}}
   :root[data-format="print"] .toc a { display: grid; grid-template-columns: 50pt 1fr; gap: 8pt; align-items: baseline; color: var(--ink); text-decoration: none; padding: 2pt 0; }
+
+/* ── Reveal — author-controlled progressive disclosure ──────────────────────
+   For content that must be present but not readable by default: a hint list
+   beside an exercise the learner is meant to attempt first. Closed on load and
+   kept closed for print (print-layout.js), so it never prints as an answer key. */
+details.reveal {
+  margin: 18px 0;
+  border: 1px solid var(--rule, #d6d9de);
+  border-radius: 8px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+}
+details.reveal > summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  -webkit-tap-highlight-color: transparent;
+}
+details.reveal > summary::-webkit-details-marker { display: none; }
+details.reveal > summary::before {
+  content: "";
+  width: 7px; height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+  flex: none;
+  opacity: 0.65;
+}
+details.reveal[open] > summary::before { transform: rotate(45deg); }
+details.reveal > summary:hover { color: var(--accent, #7c5cff); }
+details.reveal > .reveal-body {
+  padding: 2px 16px 14px;
+  border-top: 1px solid var(--rule-soft, rgba(255, 255, 255, 0.07));
+}
+details.reveal > .reveal-body > :first-child { margin-top: 12px; }
+@media print { details.reveal { display: none; } }
 
 @media screen { :root .sidebar :is(.sb-act-label, .sb-label) { font-size: var(--lab-type-nav-heading); line-height: 1.4; font-weight: 600; letter-spacing: .04em; } :root .sidebar .sb-id { width: auto; min-width: 3ch; } }
 @media print { #sbMobileToggle, .sb-mobile-toggle { display: none !important; } }
   .overview-card-image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--rule); }
   .overview-card-copy { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 18px; }
+
+/* Print the authored tasks without the browser-local measurement controls. */
+@media print {
+  .measurement-workbook--task-panels { display: block !important; padding: 0; border: 0; background: transparent; }
+  .measurement-workbook--task-panels > .measurement-workbook-head,
+  .measurement-workbook--task-panels > .measurement-question-tabs,
+  .measurement-workbook--task-panels > .measurement-workbook-viewport,
+  .measurement-workbook--task-panels > .measurement-record-footer,
+  .measurement-workbook--task-panels .measurement-run-nav,
+  .measurement-workbook--task-panels .measurement-details-kicker { display: none !important; }
+  .measurement-workbook--task-panels .measurement-task-deck,
+  .measurement-workbook--task-panels .measurement-task-panel[hidden] { display: block !important; }
+}
 </style>
 <script>// =============================================================================
 // copy-code.js — click-to-copy affordance for code blocks
@@ -2462,6 +2631,8 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
   var CSS = [
     '.code-block{position:relative;margin:18px 0;max-width:var(--measure,64ch);}',
     '.code-block pre{margin:0;}',
+    // Reserve room for Copy on the first line without narrowing the whole block.
+    '.code-block pre::before{content:\'\';float:right;width:94px;height:1.7em;}',
     '.code-block .copy-btn{',
     '  position:absolute;top:8px;right:8px;z-index:2;',
     '  display:inline-flex;align-items:center;gap:6px;',
@@ -2476,6 +2647,8 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
     '.code-block .copy-btn:focus-visible{outline:2px solid var(--accent,#5C2090);outline-offset:2px;}',
     '.code-block .copy-btn svg{width:13px;height:13px;flex:none;}',
     '.code-block .copy-btn.is-copied{color:#111010;background:var(--accent-soft,#C3A9FF);border-color:var(--accent-soft,#C3A9FF);}',
+    // On narrow steps, reserve a row instead of squeezing the prompt beside Copy.
+    '@media screen and (max-width:720px){.code-block pre{padding-block-start:56px;}.code-block pre::before{display:none;}}',
     // print: never show the button
     'code{cursor:pointer;padding:5px 9px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}',
     '.cc-ph{cursor:auto !important;background:transparent !important;border:1px dashed var(--muted-2,#A1A1AA);color:var(--ink-2,#3F3F46);padding:3px 7px;}',
@@ -2484,7 +2657,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
     '@media (hover:hover){code{transition:background .12s;}code:hover{background:var(--accent-soft,#C3A9FF);}pre code:hover{background:transparent;}}',
     'code.inline-copied{outline:2px solid var(--accent-soft,#C3A9FF);outline-offset:1px;border-radius:2px;}',
     '.copy-cue{position:fixed;z-index:9999;transform:translateX(-50%);pointer-events:none;padding:4px 9px;border-radius:5px;font-family:var(--font-body,sans-serif);font-size:12px;font-weight:600;letter-spacing:0.02em;color:#111010;background:var(--accent-soft,#C3A9FF);box-shadow:0 4px 12px rgba(0,0,0,.18);opacity:0;transition:opacity .15s ease,transform .25s ease;}',
-    '@media print{.code-block .copy-btn{display:none !important;}.code-block{margin:8pt 0;}code{cursor:auto !important;}code:hover{background:transparent !important;}code:hover::after{content:none !important;}}'
+    '@media print{.code-block .copy-btn{display:none !important;}.code-block pre::before{display:none !important;}.code-block{margin:8pt 0;}code{cursor:auto !important;}code:hover{background:transparent !important;}code:hover::after{content:none !important;}}'
   ].join('\n');
 
   var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -2977,7 +3150,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
   }
 })();
 </script>
-<script>/**
+<script data-guide-runtime="lab-interactions">/**
  * lab-interactions.js — interactive behaviors for the lab guide reader.
  *
  * Currently handles:
@@ -3325,7 +3498,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
     // Wire expand/collapse all Detailed Steps toggle
     var expandToggle = document.getElementById('stepsExpandToggle');
     if (expandToggle && !expandToggle.dataset.wired) {
-      var allExpanded = false;
+      var allExpanded = Array.from(document.querySelectorAll('details.task-do-it')).every(function (details) { return details.hasAttribute('open'); });
       var expandLabel = expandToggle.querySelector('.steps-expand-label');
       function syncExpandLabel() {
         if (expandLabel) expandLabel.textContent = allExpanded ? 'Collapse all steps' : 'Expand all steps';
@@ -3451,6 +3624,770 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
     });
   }
 
+  // ── Cross-lab measurement workbook ──────────────────────────────────────
+  // Rendered from frontmatter by console-render-v2.js. The record is purposefully
+  // local-only: it may contain learner observations, but never MCP URLs/tokens.
+  //
+  // A course may place the same workbook at several tasks (Lab 1 puts it at 3.1,
+  // 3.3, and 3.4). Every instance on the page shares ONE store, so a value typed
+  // at 3.3 is present at 3.1 immediately. Without this, each instance would hold
+  // its own parsed copy of the record and the last one to save would silently
+  // clobber the others.
+  var workbookStores = Object.create(null);
+
+  function workbookStore(storageKey) {
+    if (workbookStores[storageKey]) return workbookStores[storageKey];
+    var state = { version: 1, questions: {} };
+    try { state = JSON.parse(localStorage.getItem(storageKey) || '') || state; } catch (_) {}
+    if (typeof state !== 'object' || Array.isArray(state)) state = { version: 1, questions: {} };
+    if (!state.questions || typeof state.questions !== 'object' || Array.isArray(state.questions)) state.questions = {};
+    var store = {
+      state: state,
+      writable: true,
+      subscribers: [],
+      subscribe: function (fn) { store.subscribers.push(fn); },
+      save: function (origin) {
+        state.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(storageKey, JSON.stringify(state)); store.writable = true; }
+        catch (_) { store.writable = false; }
+        store.subscribers.forEach(function (fn) { fn(origin); });
+      }
+    };
+    workbookStores[storageKey] = store;
+    return store;
+  }
+
+  // Fields that must carry a value before a question counts as fully recorded.
+  // "Tool failures or notable trace" is optional and deliberately excluded.
+  // Every field the baseline form knows how to draw. A lab picks a subset with
+  // `fields:` in its measurement_workbook frontmatter; omitting the key keeps the
+  // full set, so a lab written before this existed renders unchanged.
+  //
+  // Most fields are quantitative readings. A course may also opt into a tightly
+  // scoped categorical result when the comparison would otherwise confuse "the
+  // run completed" with "the run followed the intended business process." Free-
+  // form reasoning still belongs on the handout.
+  var WORKBOOK_FIELDS = {
+    completionSeconds: { label: 'Completion time', placeholder: 'e.g. 34.7 seconds, or unavailable', multiline: false, cls: 'measurement-field-metric' },
+    toolCalls: { label: 'Tool calls', placeholder: 'e.g. 4, or unavailable', multiline: false, cls: 'measurement-field-metric' },
+    contextPercent: { label: 'Context used', placeholder: 'e.g. 29 (% of window), or unavailable', multiline: false, cls: 'measurement-field-metric' },
+    toolFailures: { label: 'Tool failures or notable trace', placeholder: 'Optional', multiline: true, cls: '', optional: true },
+    decisionCriteria: { label: 'Decision criteria used', placeholder: 'Definition the answer stated or implied', multiline: true, cls: '' },
+    reliability: { label: 'Reliable answer? Why?', placeholder: 'Your judgment and evidence', multiline: true, cls: '' },
+    answerText: { label: 'Answer text · preserve verbatim', placeholder: 'Paste the first answer before another prompt', multiline: true, cls: '' },
+    businessOutcome: { label: 'Did the business outcome match what should have happened?', placeholder: '', multiline: false, cls: 'measurement-field-wide', kind: 'outcome' },
+    // Comparison-only: which route the enhanced answer took. Meaningless on a
+    // baseline side that has no reviewed path to take.
+    answerPath: { label: 'Answer path', placeholder: 'Reviewed query used exactly, adapted, or unavailable', multiline: false, cls: '', comparisonOnly: true }
+  };
+  // Labels that read differently once there are two columns to tell apart.
+  var WORKBOOK_COMPARISON_LABELS = {
+    decisionCriteria: 'Decision criteria and source',
+    completionSeconds: 'Completion time',
+    toolCalls: 'Tool calls',
+    contextPercent: 'Context used'
+  };
+  var WORKBOOK_FIELDS_DEFAULT = {
+    baseline: ['completionSeconds', 'toolCalls', 'contextPercent', 'toolFailures', 'decisionCriteria', 'reliability', 'answerText'],
+    comparison: ['completionSeconds', 'toolCalls', 'contextPercent', 'answerPath', 'decisionCriteria', 'reliability', 'answerText']
+  };
+  // The three readings the comparison always shows as deltas. They are structural —
+  // the whole point of the comparison view — so they render whether or not a lab
+  // lists them, and a lab that trims `fields:` trims the written ones.
+  var WORKBOOK_DELTA_FIELDS = ['completionSeconds', 'toolCalls', 'contextPercent'];
+  var WORKBOOK_OUTCOME_OPTIONS = [
+    { value: 'matched', label: 'Yes — matched' },
+    { value: 'not_matched', label: 'No — did not match' },
+    { value: 'unverified', label: 'Could not verify' }
+  ];
+
+  function workbookFieldOrder(spec, mode) {
+    var declared = Array.isArray(spec.fields)
+      ? spec.fields.filter(function (name) {
+        var f = WORKBOOK_FIELDS[name];
+        return f && !(f.comparisonOnly && mode === 'baseline');
+      })
+      : [];
+    return declared.length ? declared : WORKBOOK_FIELDS_DEFAULT[mode].slice();
+  }
+
+  function wireMeasurementWorkbooks() {
+    document.querySelectorAll('[data-measurement-workbook]').forEach(function (root, rootIndex) {
+      if (root.dataset.wired) return;
+      root.dataset.wired = '1';
+      var spec;
+      try { spec = JSON.parse(decodeURIComponent(root.dataset.measurementWorkbook)); } catch (_) { return; }
+      if (!spec || !spec.course_key || !Array.isArray(spec.questions)) return;
+      var baseline = spec.mode === 'baseline';
+      var store = workbookStore('workato.measurement.' + spec.course_key + '.v1');
+      var state = store.state;
+      var tabs = root.querySelector('.measurement-question-tabs');
+      var panel = root.querySelector('.measurement-question-panel');
+      var viewport = root.querySelector('.measurement-workbook-viewport');
+      var taskPanels = root.querySelectorAll('[data-measurement-task-question]');
+      // Present only when the run detail sits between the console and the record.
+      var recordFooter = root.querySelector('.measurement-record-footer');
+      var saveState = root.querySelector('.measurement-save-state');
+      var progressText = root.querySelector('.measurement-progress');
+      var fieldOrder = workbookFieldOrder(spec, baseline ? 'baseline' : 'comparison');
+      // Progress counts only the fields this lab actually asks for, so a workbook
+      // trimmed to three readings can still reach "recorded" rather than sitting
+      // permanently half-complete against fields that are not on the page.
+      var required = fieldOrder.filter(function (name) { return !WORKBOOK_FIELDS[name].optional; });
+      // The baseline side of a comparison shows back what the earlier lab recorded.
+      // Which fields that is depends on what the earlier lab asked for, so it comes
+      // from the same list rather than from a second hardcoded one — otherwise a
+      // course that never captured a written judgment displays a column of
+      // "Unavailable" where its evidence should be.
+      var writtenFields = fieldOrder.filter(function (name) {
+        return WORKBOOK_DELTA_FIELDS.indexOf(name) === -1 && !WORKBOOK_FIELDS[name].comparisonOnly;
+      });
+      var starters = Array.isArray(spec.starters) ? spec.starters.slice() : [];
+      // Start the starter cycle at a random offset, then advance one per press, so
+      // repeated presses never hand back the same question twice in a row.
+      var starterAt = starters.length ? Math.floor(Math.random() * starters.length) : 0;
+      var hints = spec.hints && typeof spec.hints === 'object' ? spec.hints : {};
+      // The comparison view names two labs and both sides of the comparison. These
+      // were 202's, hardcoded; they come from frontmatter now, defaulting to what
+      // 202 already said so 202 renders unchanged.
+      var baselineLab = spec.baseline_lab || 1;
+      var compareLab = spec.compare_lab || 2;
+      // Both columns take the same shape: a heading naming the design, and a line
+      // under it naming the thing that was actually called. The left side was half
+      // parameterised, which left "Raw baseline" — 202's phrase for raw warehouse
+      // access — sitting above a 201 column about a fragmented tool surface.
+      var baselineName = spec.baseline_name || 'Raw baseline';
+      var baselineServer = spec.baseline_server || 'Snowflake - Data Explorer';
+      var compareName = spec.compare_name || 'Idea Data Hub';
+      var compareServer = spec.compare_server || 'ideaDataHub';
+      var baselineColumnLabel = spec.baseline_column_label || 'Baseline';
+      var compareColumnLabel = spec.compare_column_label || 'Comparison';
+      var active = 0;
+      if (viewport) {
+        viewport.id = 'measurement-run-panel-' + rootIndex;
+        viewport.setAttribute('role', 'tabpanel');
+      }
+      // Each placement of the workbook may open on the question that task is about.
+      if (root.dataset.measurementFocus) {
+        spec.questions.forEach(function (q, i) { if (q.id === root.dataset.measurementFocus) active = i; });
+      }
+
+      // A summary placement shows every question at once, read-only, with the deltas
+      // already worked out — the task that asks "account for what changed" cannot be
+      // done on a page that shows one question at a time. The hint behind each
+      // disclosure names a mechanism, never an expected number: the dataset is not
+      // pinned, so a number would become wrong the first time it moves.
+      if (root.dataset.measurementView === 'summary') {
+        var summaryTarget = root.querySelector('.measurement-summary');
+        if (!summaryTarget) return;
+        var renderSummary = function () {
+          summaryTarget.innerHTML = '';
+          spec.questions.forEach(function (question, i) {
+            var record = row(question), rawSide = record.raw || {}, enhancedSide = record.enhanced || {};
+            var card = document.createElement('article'); card.className = 'measurement-summary-row';
+            var head = document.createElement('div'); head.className = 'measurement-summary-head';
+            var name = document.createElement('h5'); name.textContent = (i + 1) + ' · ' + question.label;
+            var asked = document.createElement('p'); asked.textContent = record.question || question.wording;
+            head.appendChild(name); head.appendChild(asked); card.appendChild(head);
+            var metrics = document.createElement('div'); metrics.className = 'measurement-metrics';
+            metrics.appendChild(deltaMetric('Time', rawSide.completionSeconds, enhancedSide.completionSeconds));
+            metrics.appendChild(deltaMetric('Calls', rawSide.toolCalls, enhancedSide.toolCalls));
+            metrics.appendChild(deltaMetric('Context', rawSide.contextPercent, enhancedSide.contextPercent));
+            card.appendChild(metrics);
+            // Only when this course captured decision criteria at all. A course that
+            // puts its written judgments on paper would otherwise get two boxes
+            // reading "Unavailable" under every run.
+            if (fieldOrder.indexOf('decisionCriteria') !== -1) {
+              var criteria = document.createElement('div'); criteria.className = 'measurement-summary-criteria';
+              [[baselineName + ' used', rawSide.decisionCriteria], [compareName + ' used', enhancedSide.decisionCriteria]].forEach(function (pair) {
+                var box = document.createElement('div'); box.className = 'measurement-readout';
+                var label = document.createElement('span'); label.textContent = pair[0];
+                var value = document.createElement('p'); text(value, pair[1]);
+                box.appendChild(label); box.appendChild(value); criteria.appendChild(box);
+              });
+              card.appendChild(criteria);
+            }
+            if (hints[question.id]) {
+              var reveal = document.createElement('details'); reveal.className = 'measurement-hint';
+              var label = document.createElement('summary'); label.textContent = 'Show me what to look for';
+              var body = document.createElement('p'); body.textContent = hints[question.id];
+              reveal.appendChild(label); reveal.appendChild(body); card.appendChild(reveal);
+            }
+            summaryTarget.appendChild(card);
+          });
+        };
+        store.subscribe(function () {
+          if (saveState) saveState.textContent = store.writable ? 'Saved in this browser' : 'Could not save in this browser';
+          renderSummary();
+        });
+        renderSummary();
+        return;
+      }
+
+      function save() { store.save(root); }
+      function row(question) {
+        if (!Object.prototype.hasOwnProperty.call(state.questions, question.id)
+            || !state.questions[question.id] || typeof state.questions[question.id] !== 'object'
+            || Array.isArray(state.questions[question.id])) {
+          Object.defineProperty(state.questions, question.id, {
+            value: { question: question.wording, raw: {}, enhanced: {} }, enumerable: true, writable: true, configurable: true
+          });
+        }
+        return state.questions[question.id];
+      }
+      function text(el, value) { el.textContent = value == null || value === '' ? 'Unavailable' : value; }
+      function filled(value) { return value != null && String(value).trim() !== ''; }
+      // Three states, because "not started" and "half done" need to look different:
+      // the learner has to be able to see which questions they never opened.
+      function progress(question) {
+        var record = row(question);
+        var side = record[baseline ? 'raw' : 'enhanced'] || {};
+        var done = required.filter(function (name) { return filled(side[name]); }).length;
+        var total = required.length;
+        if (question.id === 'learner_chosen') {
+          total += 1;
+          // record.question starts life as the placeholder wording, so an untouched
+          // learner question must not read as answered.
+          if (filled(record.question) && record.question !== question.wording) done += 1;
+        }
+        return { done: done, total: total, state: done === 0 ? 'empty' : done >= total ? 'done' : 'partial' };
+      }
+      function field(labelText, name, value, placeholder, multiline, onChange, extraClass) {
+        var wrap = document.createElement('label'); wrap.className = 'measurement-field' + (extraClass ? ' ' + extraClass : '');
+        var label = document.createElement('span'); label.textContent = labelText; wrap.appendChild(label);
+        var control = document.createElement(multiline ? 'textarea' : 'input');
+        control.name = name; control.value = value || ''; control.placeholder = placeholder || '';
+        if (!multiline) control.type = 'text';
+        control.addEventListener('input', function () { onChange(control.value); save(); });
+        wrap.appendChild(control); return wrap;
+      }
+      function outcomeLabel(value) {
+        var option = WORKBOOK_OUTCOME_OPTIONS.find(function (item) { return item.value === value; });
+        return option ? option.label : 'Unavailable';
+      }
+      function outcomeField(labelText, name, value, onChange, extraClass) {
+        var wrap = document.createElement('label');
+        wrap.className = 'measurement-field measurement-field-outcome' + (extraClass ? ' ' + extraClass : '');
+        var label = document.createElement('span'); label.textContent = labelText; wrap.appendChild(label);
+        var control = document.createElement('select'); control.name = name;
+        var empty = document.createElement('option'); empty.value = ''; empty.textContent = 'Select an outcome'; control.appendChild(empty);
+        WORKBOOK_OUTCOME_OPTIONS.forEach(function (definition) {
+          var option = document.createElement('option'); option.value = definition.value; option.textContent = definition.label; control.appendChild(option);
+        });
+        control.value = value || '';
+        control.addEventListener('change', function () { onChange(control.value); save(); });
+        wrap.appendChild(control); return wrap;
+      }
+      function workbookEntryField(labelText, name, value, onChange, extraClass) {
+        var definition = WORKBOOK_FIELDS[name];
+        if (definition.kind === 'outcome') return outcomeField(labelText, name, value, onChange, extraClass || definition.cls);
+        return field(labelText, name, value, definition.placeholder, definition.multiline, onChange, extraClass || definition.cls);
+      }
+      // "Help me pick" previews a starter without touching the learner's draft.
+      // Applying it is explicit and undoable; cycling ideas is non-destructive.
+      function starterRow(wordingField) {
+        var wrap = document.createElement('div'); wrap.className = 'measurement-starter';
+        var button = document.createElement('button'); button.type = 'button';
+        button.className = 'measurement-help'; button.textContent = 'Help me pick';
+        button.setAttribute('aria-expanded', 'false');
+        var hint = document.createElement('p');
+        hint.textContent = 'Preview an idea before choosing whether to use it.';
+        var tray = document.createElement('div'); tray.className = 'measurement-starter-tray'; tray.hidden = true;
+        var trayLabel = document.createElement('span'); trayLabel.className = 'measurement-starter-label'; trayLabel.textContent = 'Starter idea';
+        var preview = document.createElement('p'); preview.className = 'measurement-starter-preview';
+        var actions = document.createElement('div'); actions.className = 'measurement-starter-actions';
+        var use = document.createElement('button'); use.type = 'button'; use.className = 'measurement-starter-use';
+        var another = document.createElement('button'); another.type = 'button'; another.className = 'measurement-starter-another'; another.textContent = 'Another idea';
+        var feedback = document.createElement('div'); feedback.className = 'measurement-starter-feedback'; feedback.hidden = true;
+        var feedbackText = document.createElement('span'); feedbackText.textContent = 'Starter inserted.';
+        var undo = document.createElement('button'); undo.type = 'button'; undo.textContent = 'Undo';
+        feedback.appendChild(feedbackText); feedback.appendChild(undo);
+        actions.appendChild(use); actions.appendChild(another);
+        tray.appendChild(trayLabel); tray.appendChild(preview); tray.appendChild(actions);
+        var proposed = '';
+        var previousValue = '';
+        var changingStarter = false;
+        function showNextStarter() {
+          proposed = starters[starterAt % starters.length];
+          starterAt += 1;
+          preview.textContent = proposed;
+          use.textContent = filled(wordingField.querySelector('textarea').value) ? 'Replace with this starter' : 'Use this starter';
+        }
+        button.addEventListener('click', function () {
+          var control = wordingField.querySelector('textarea');
+          if (!control) return;
+          if (tray.hidden) showNextStarter();
+          tray.hidden = !tray.hidden;
+          button.setAttribute('aria-expanded', String(!tray.hidden));
+          button.textContent = tray.hidden ? 'Help me pick' : 'Close ideas';
+        });
+        another.addEventListener('click', function () { showNextStarter(); });
+        use.addEventListener('click', function () {
+          var control = wordingField.querySelector('textarea');
+          if (!control) return;
+          previousValue = control.value;
+          changingStarter = true;
+          control.value = proposed;
+          control.dispatchEvent(new Event('input', { bubbles: true }));
+          changingStarter = false;
+          tray.hidden = true;
+          button.setAttribute('aria-expanded', 'false');
+          button.textContent = 'Help me pick';
+          feedback.hidden = false;
+          control.focus();
+        });
+        undo.addEventListener('click', function () {
+          var control = wordingField.querySelector('textarea');
+          if (!control) return;
+          changingStarter = true;
+          control.value = previousValue;
+          control.dispatchEvent(new Event('input', { bubbles: true }));
+          changingStarter = false;
+          feedback.hidden = true;
+          control.focus();
+        });
+        wordingField.querySelector('textarea').addEventListener('input', function () {
+          if (!changingStarter) feedback.hidden = true;
+        });
+        wrap.appendChild(button); wrap.appendChild(hint); wrap.appendChild(tray); wrap.appendChild(feedback);
+        return wrap;
+      }
+      // Read-only display box. Its own class because the labels here wrap at this
+      // width, and the value has to sit on the same line as its neighbours' whether
+      // the label above it took one line or two.
+      function metric(labelText, value) {
+        var box = document.createElement('div'); box.className = 'measurement-metric measurement-metric--value';
+        var label = document.createElement('span'); label.textContent = labelText;
+        var val = document.createElement('strong'); text(val, value);
+        box.appendChild(label); box.appendChild(val);
+        return box;
+      }
+      // Blank and "unavailable" must come back as null, not 0. Number('') is 0, and
+      // treating a blank enhanced reading as zero reported a 100% improvement the
+      // learner never measured.
+      function numeric(value) {
+        var cleaned = String(value == null ? '' : value).replace(/[^0-9.]/g, '');
+        if (cleaned === '' || cleaned === '.') return null;
+        var n = Number(cleaned);
+        return Number.isFinite(n) ? n : null;
+      }
+      // The calculation belongs in the headline slot. Passing an empty value to
+      // metric() and putting the percentage in the small line below it printed
+      // "Unavailable" in bold above a correct number, which read as a failure.
+      function delta(before, after) {
+        var a = numeric(before), b = numeric(after);
+        if (a === null) return { headline: '—', detail: 'Needs your Lab 1 reading' };
+        if (b === null) return { headline: '—', detail: 'Needs your enhanced reading' };
+        if (a <= 0) return { headline: '—', detail: 'No baseline to compare against' };
+        var pct = ((a - b) / a) * 100;
+        return {
+          headline: (pct >= 0 ? '↓ ' : '↑ ') + Math.abs(pct).toFixed(0) + '%',
+          detail: a + ' → ' + b
+        };
+      }
+      function deltaMetric(labelText, before, after) {
+        var d = delta(before, after);
+        var box = document.createElement('div'); box.className = 'measurement-metric';
+        var label = document.createElement('span'); label.textContent = labelText;
+        var val = document.createElement('strong'); val.textContent = d.headline;
+        var note = document.createElement('em'); note.textContent = d.detail;
+        box.appendChild(label); box.appendChild(val); box.appendChild(note);
+        return box;
+      }
+      function median(values) {
+        var numbers = values.map(numeric).filter(function (value) { return value !== null; }).sort(function (a, b) { return a - b; });
+        if (!numbers.length) return null;
+        var middle = Math.floor(numbers.length / 2);
+        return numbers.length % 2 ? numbers[middle] : (numbers[middle - 1] + numbers[middle]) / 2;
+      }
+      function formatMedian(value, unit) {
+        if (value === null) return '—';
+        var rounded = Number.isInteger(value) ? String(value) : value.toFixed(1);
+        return rounded + (unit ? ' ' + unit : '');
+      }
+      function outcomeVerdict(before, after) {
+        if (!filled(before) && !filled(after)) return { headline: '—', detail: 'Needs both outcomes', state: 'empty' };
+        if (!filled(before)) return { headline: '—', detail: 'Needs your Lab ' + baselineLab + ' outcome', state: 'empty' };
+        if (!filled(after)) return { headline: '—', detail: 'Needs this run\'s outcome', state: 'empty' };
+        if (before === 'unverified' || after === 'unverified') return { headline: 'Verify', detail: 'One result could not be confirmed', state: 'unverified' };
+        if (before === 'not_matched' && after === 'matched') return { headline: 'Fixed', detail: 'Now follows the intended process', state: 'improved' };
+        if (before === 'matched' && after === 'matched') return { headline: 'Held', detail: 'Correct in both designs', state: 'held' };
+        if (before === 'not_matched' && after === 'not_matched') return { headline: 'Still off', detail: 'Business failure remains', state: 'failed' };
+        return { headline: 'Regressed', detail: 'No longer follows the intended process', state: 'failed' };
+      }
+      function comparisonAggregate() {
+        var aggregate = document.createElement('section'); aggregate.className = 'measurement-aggregate';
+        var aggregateHead = document.createElement('div'); aggregateHead.className = 'measurement-aggregate-head';
+        var aggregateTitle = document.createElement('strong'); aggregateTitle.className = 'measurement-aggregate-title';
+        var aggregateIntro = document.createElement('p'); aggregateIntro.textContent = 'Correctness first; efficiency follows.';
+        aggregateHead.appendChild(aggregateTitle); aggregateHead.appendChild(aggregateIntro); aggregate.appendChild(aggregateHead);
+        var table = document.createElement('div'); table.className = 'measurement-aggregate-table'; table.setAttribute('role', 'table');
+        var header = document.createElement('div'); header.className = 'measurement-aggregate-row measurement-aggregate-row--head'; header.setAttribute('role', 'row');
+        ['', baselineColumnLabel, compareColumnLabel].forEach(function (value) {
+          var cell = document.createElement('div'); cell.setAttribute('role', 'columnheader'); cell.textContent = value; header.appendChild(cell);
+        });
+        table.appendChild(header);
+        var cells = {};
+        if (fieldOrder.indexOf('businessOutcome') !== -1) {
+          var outcomeRow = document.createElement('div'); outcomeRow.className = 'measurement-aggregate-row measurement-aggregate-row--outcome'; outcomeRow.setAttribute('role', 'row');
+          var outcomeName = document.createElement('div'); outcomeName.className = 'measurement-aggregate-metric'; outcomeName.setAttribute('role', 'rowheader'); outcomeName.textContent = 'Expected outcomes';
+          var rawOutcomes = document.createElement('strong'); rawOutcomes.setAttribute('role', 'cell');
+          var enhancedOutcomes = document.createElement('strong'); enhancedOutcomes.setAttribute('role', 'cell');
+          outcomeRow.appendChild(outcomeName); outcomeRow.appendChild(rawOutcomes); outcomeRow.appendChild(enhancedOutcomes); table.appendChild(outcomeRow);
+          cells.businessOutcome = { raw: rawOutcomes, enhanced: enhancedOutcomes, outcome: true };
+        }
+        [['toolCalls', 'Median calls', 'calls'], ['completionSeconds', 'Median time', 's']].forEach(function (definition) {
+          var name = definition[0], labelText = definition[1];
+          var aggregateRow = document.createElement('div'); aggregateRow.className = 'measurement-aggregate-row'; aggregateRow.setAttribute('role', 'row');
+          var label = document.createElement('div'); label.className = 'measurement-aggregate-metric'; label.setAttribute('role', 'rowheader'); label.textContent = labelText;
+          var rawValue = document.createElement('strong'); rawValue.setAttribute('role', 'cell');
+          var enhancedValue = document.createElement('strong'); enhancedValue.setAttribute('role', 'cell');
+          aggregateRow.appendChild(label); aggregateRow.appendChild(rawValue); aggregateRow.appendChild(enhancedValue); table.appendChild(aggregateRow);
+          cells[name] = { raw: rawValue, enhanced: enhancedValue, unit: definition[2] };
+        });
+        aggregate.appendChild(table);
+        var caution = document.createElement('p'); caution.className = 'measurement-aggregate-caution'; caution.textContent = 'Compare correctness first, then efficiency.'; aggregate.appendChild(caution);
+        aggregate.refresh = function () {
+          var completed = 0;
+          spec.questions.forEach(function (question) {
+            var enhancedSide = row(question).enhanced || {};
+            if (required.every(function (name) { return filled(enhancedSide[name]); })) completed += 1;
+          });
+          aggregateTitle.textContent = 'Comparison snapshot · ' + completed + ' of ' + spec.questions.length + ' runs recorded';
+          Object.keys(cells).forEach(function (name) {
+            var rawValues = spec.questions.map(function (question) { return (row(question).raw || {})[name]; });
+            var enhancedValues = spec.questions.map(function (question) { return (row(question).enhanced || {})[name]; });
+            if (cells[name].outcome) {
+              cells[name].raw.textContent = rawValues.filter(function (value) { return value === 'matched'; }).length + ' of ' + spec.questions.length + ' matched';
+              cells[name].enhanced.textContent = enhancedValues.filter(function (value) { return value === 'matched'; }).length + ' of ' + spec.questions.length + ' matched';
+            } else {
+              cells[name].raw.textContent = formatMedian(median(rawValues), cells[name].unit);
+              cells[name].enhanced.textContent = formatMedian(median(enhancedValues), cells[name].unit);
+            }
+          });
+        };
+        aggregate.refresh();
+        return aggregate;
+      }
+      function copyQuestion(wording, button) {
+        function done(ok) { button.textContent = ok ? 'Copied' : 'Copy unavailable'; setTimeout(function () { button.textContent = 'Copy question'; }, 1600); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(wording).then(function () { done(true); }, fallback);
+        } else fallback();
+        function fallback() {
+          var ta = document.createElement('textarea'); ta.value = wording; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, wording.length);
+          var ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); done(ok);
+        }
+      }
+      function renderTabs() {
+        tabs.innerHTML = '';
+        var recorded = 0;
+        spec.questions.forEach(function (question, i) {
+          var p = progress(question);
+          if (p.state === 'done') recorded += 1;
+          var btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('role', 'tab');
+          btn.id = 'measurement-run-tab-' + rootIndex + '-' + i;
+          if (viewport) btn.setAttribute('aria-controls', viewport.id);
+          btn.setAttribute('aria-selected', String(i === active));
+          btn.tabIndex = i === active ? 0 : -1;
+          btn.dataset.state = p.state;
+          btn.appendChild(document.createTextNode((i + 1) + ' · ' + question.label));
+          var status = document.createElement('small');
+          // Text, not colour alone, carries the state — the tint is the scannable
+          // layer on top of it.
+          status.textContent = p.state === 'done' ? 'Recorded'
+            : p.state === 'partial' ? p.done + ' of ' + p.total + ' fields'
+            : baseline ? 'Not started' : 'Not run yet';
+          btn.appendChild(status);
+          btn.setAttribute('aria-label', (i + 1) + '. ' + question.label + ' — ' + status.textContent);
+          btn.addEventListener('click', function () {
+            active = i;
+            renderTabs();
+            renderPanel();
+            if (viewport) viewport.scrollTop = 0;
+          }); tabs.appendChild(btn);
+          btn.addEventListener('keydown', function (event) {
+            var next = active;
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (active + 1) % spec.questions.length;
+            else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (active - 1 + spec.questions.length) % spec.questions.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = spec.questions.length - 1;
+            else return;
+            event.preventDefault();
+            active = next;
+            renderTabs(); renderPanel();
+            if (viewport) viewport.scrollTop = 0;
+            var selected = tabs.querySelector('[aria-selected="true"]');
+            if (selected) selected.focus();
+          });
+        });
+        if (progressText) progressText.textContent = (baseline ? '' : compareColumnLabel + ' · ')
+          + recorded + ' of ' + spec.questions.length + ' recorded';
+        if (viewport) viewport.setAttribute('aria-labelledby', 'measurement-run-tab-' + rootIndex + '-' + active);
+      }
+      function selectQuestion(index, focusTab) {
+        active = index;
+        renderTabs(); renderPanel();
+        if (viewport) viewport.scrollTop = 0;
+        root.scrollIntoView({ block: 'start' });
+        if (focusTab) {
+          var selected = tabs.querySelector('[aria-selected="true"]');
+          if (selected) selected.focus();
+        }
+      }
+      function renderPanel() {
+        panel.innerHTML = '';
+        if (recordFooter) recordFooter.innerHTML = '';
+        var question = spec.questions[active], record = row(question), raw = record.raw || {}, enhanced = record.enhanced || {};
+        taskPanels.forEach(function (taskPanel) {
+          taskPanel.hidden = taskPanel.dataset.measurementTaskQuestion !== question.id;
+        });
+        var consoleGrid = document.createElement('div'); consoleGrid.className = 'measurement-console-grid';
+        // The verbs carry the order on their own. Numbering them read as a
+        // three-step procedure the learner had to complete in the console, which
+        // is wrong once Record moved below the run detail.
+        function stage(label, className, host) {
+          var wrap = document.createElement('section');
+          wrap.className = 'measurement-stage ' + className;
+          var heading = document.createElement('h5'); heading.className = 'measurement-stage-label';
+          heading.textContent = label;
+          var body = document.createElement('div'); body.className = 'measurement-stage-body';
+          wrap.appendChild(heading); wrap.appendChild(body); (host || consoleGrid).appendChild(wrap);
+          return body;
+        }
+        var askBody = stage('Ask', 'measurement-stage--ask');
+        var questionHead = document.createElement('div'); questionHead.className = 'measurement-question';
+        var wording = record.question || question.wording;
+        var questionText = document.createElement('p'); questionText.textContent = wording;
+        var copy = document.createElement('button'); copy.type = 'button'; copy.className = 'measurement-copy'; copy.textContent = 'Copy question'; copy.addEventListener('click', function () { copyQuestion(record.question || question.wording, copy); });
+        questionHead.appendChild(questionText); questionHead.appendChild(copy); askBody.appendChild(questionHead);
+        if (question.setup) {
+          var setup = document.createElement('p');
+          setup.className = 'measurement-setup';
+          setup.textContent = question.setup;
+          askBody.appendChild(setup);
+        }
+        if (baseline && question.id === 'learner_chosen') {
+          var wordingField = field('Your final question wording', 'question', record.question === question.wording ? '' : record.question, 'Write this before you ask it', true, function (v) {
+            record.question = v;
+            questionText.textContent = v || question.wording;
+          }, 'measurement-field-wide');
+          askBody.appendChild(wordingField);
+          if (starters.length) askBody.appendChild(starterRow(wordingField));
+        }
+        // One line of what to look for, in front of the learner while they run
+        // rather than in a callout they read four tasks ago. Deliberately short:
+        // the teaching lives in the task's asides, and this is the reminder.
+        var watchBody = stage('Watch', 'measurement-stage--watch');
+        if (question.watch) {
+          var watch = document.createElement('p');
+          watch.className = 'measurement-watch';
+          watch.textContent = question.watch;
+          watchBody.appendChild(watch);
+        } else {
+          var watchFallback = document.createElement('p');
+          watchFallback.className = 'measurement-watch';
+          watchFallback.textContent = 'Keep the first result. Watch what the tools actually did, not only what the final answer says.';
+          watchBody.appendChild(watchFallback);
+        }
+        // The reading is taken after the run, so the fields belong after the run
+        // detail and its previous/next controls rather than above them. Without a
+        // task deck there is nothing in between, and Record stays the last region
+        // of the console.
+        var recordBody = stage('Record', 'measurement-stage--record', recordFooter);
+        if (baseline) {
+          var form = document.createElement('div'); form.className = 'measurement-entry';
+          // Units live in the placeholders, not the labels: at a third of the row
+          // a parenthesised label wraps to two lines and its input drops out of
+          // alignment with the one beside it.
+          fieldOrder.forEach(function (name) {
+            var f = WORKBOOK_FIELDS[name];
+            form.appendChild(workbookEntryField(f.label, name, raw[name], function (v) { raw[name] = v; }, f.cls));
+          });
+          recordBody.appendChild(form);
+        } else if (spec.comparison_layout === 'matrix') {
+          // A comparison may intentionally use only a subset of the numeric
+          // readings captured by its baseline lab. Keep the historic three-row
+          // default when `fields` is omitted, but respect an explicit selector.
+          var MATRIX_FIELDS = WORKBOOK_DELTA_FIELDS.filter(function (name) {
+            return fieldOrder.indexOf(name) !== -1;
+          });
+          var labels = { completionSeconds: 'Completion time', toolCalls: 'Tool calls', contextPercent: 'Context used' };
+          var units = { completionSeconds: ' s', toolCalls: '', contextPercent: '%' };
+          var matrixDeltas = {};
+          var aggregate = null;
+          function roleCard(kickerText, titleText, serverText, className) {
+            var card = document.createElement('div'); card.className = 'measurement-comparison-role ' + className;
+            var kicker = document.createElement('span'); kicker.textContent = kickerText;
+            var title = document.createElement('h5'); title.textContent = titleText;
+            var server = document.createElement('p'); server.textContent = serverText;
+            card.appendChild(kicker); card.appendChild(title); card.appendChild(server); return card;
+          }
+          var roles = document.createElement('div'); roles.className = 'measurement-comparison-roles';
+          roles.appendChild(roleCard('Lab ' + baselineLab + ' reference · Read only', baselineName, baselineServer, 'measurement-comparison-role--reference'));
+          roles.appendChild(roleCard('Lab ' + compareLab + ' result · Enter this run', compareName, compareServer, 'measurement-comparison-role--entry'));
+          recordBody.appendChild(roles);
+
+          var matrix = document.createElement('div'); matrix.className = 'measurement-comparison-matrix'; matrix.setAttribute('role', 'table');
+          var matrixHead = document.createElement('div'); matrixHead.className = 'measurement-comparison-row measurement-comparison-row--head'; matrixHead.setAttribute('role', 'row');
+          ['Metric', baselineColumnLabel, compareColumnLabel, 'Change'].forEach(function (headingText) {
+            var heading = document.createElement('div'); heading.setAttribute('role', 'columnheader'); heading.textContent = headingText; matrixHead.appendChild(heading);
+          });
+          matrix.appendChild(matrixHead);
+          // Correctness is the first comparison when a course declares it. The
+          // numeric rows follow, so speed never gets visual priority over whether
+          // the process did the right thing.
+          if (fieldOrder.indexOf('businessOutcome') !== -1) {
+            var outcomeRow = document.createElement('div'); outcomeRow.className = 'measurement-comparison-row measurement-comparison-row--outcome'; outcomeRow.setAttribute('role', 'row');
+            var outcomeName = document.createElement('div'); outcomeName.className = 'measurement-comparison-metric'; outcomeName.setAttribute('role', 'rowheader'); outcomeName.textContent = 'Business outcome';
+            var rawOutcome = document.createElement('strong'); rawOutcome.className = 'measurement-comparison-reference'; rawOutcome.setAttribute('role', 'cell'); rawOutcome.dataset.label = baselineColumnLabel; rawOutcome.textContent = outcomeLabel(raw.businessOutcome);
+            var outcomeEntryCell = document.createElement('div'); outcomeEntryCell.className = 'measurement-comparison-entry'; outcomeEntryCell.setAttribute('role', 'cell'); outcomeEntryCell.dataset.label = compareColumnLabel;
+            var outcomeChange = document.createElement('div'); outcomeChange.className = 'measurement-comparison-outcome'; outcomeChange.setAttribute('role', 'cell'); outcomeChange.dataset.label = 'Change';
+            function refreshOutcome() {
+              var verdict = outcomeVerdict(raw.businessOutcome, enhanced.businessOutcome);
+              outcomeChange.dataset.state = verdict.state;
+              outcomeChange.innerHTML = '';
+              var headline = document.createElement('strong'); headline.textContent = verdict.headline;
+              var detail = document.createElement('em'); detail.textContent = verdict.detail;
+              outcomeChange.appendChild(headline); outcomeChange.appendChild(detail);
+              if (aggregate) aggregate.refresh();
+            }
+            outcomeEntryCell.appendChild(outcomeField(compareName + ' business outcome', 'businessOutcome', enhanced.businessOutcome, function (value) {
+              enhanced.businessOutcome = value;
+              refreshOutcome();
+            }, 'measurement-field-wide measurement-matrix-entry'));
+            refreshOutcome();
+            outcomeRow.appendChild(outcomeName); outcomeRow.appendChild(rawOutcome); outcomeRow.appendChild(outcomeEntryCell); outcomeRow.appendChild(outcomeChange); matrix.appendChild(outcomeRow);
+          }
+          MATRIX_FIELDS.forEach(function (name) {
+            var matrixRow = document.createElement('div'); matrixRow.className = 'measurement-comparison-row'; matrixRow.setAttribute('role', 'row');
+            var metricName = document.createElement('div'); metricName.className = 'measurement-comparison-metric'; metricName.setAttribute('role', 'rowheader'); metricName.textContent = labels[name];
+            var rawValue = document.createElement('strong'); rawValue.className = 'measurement-comparison-reference'; rawValue.setAttribute('role', 'cell');
+            rawValue.dataset.label = baselineColumnLabel;
+            rawValue.textContent = filled(raw[name]) ? raw[name] + units[name] : 'Unavailable';
+            var entryCell = document.createElement('div'); entryCell.className = 'measurement-comparison-entry'; entryCell.setAttribute('role', 'cell');
+            entryCell.dataset.label = compareColumnLabel;
+            var entryField = field(compareName + ' ' + labels[name], name, enhanced[name], WORKBOOK_FIELDS[name].placeholder, false, function (v) {
+              enhanced[name] = v;
+              var refreshed = delta(raw[name], enhanced[name]);
+              matrixDeltas[name].querySelector('strong').textContent = refreshed.headline;
+              matrixDeltas[name].querySelector('em').textContent = refreshed.detail;
+              if (aggregate) aggregate.refresh();
+            }, 'measurement-field-metric measurement-matrix-entry');
+            entryCell.appendChild(entryField);
+            var deltaCell = deltaMetric(labels[name], raw[name], enhanced[name]); deltaCell.classList.add('measurement-comparison-delta'); deltaCell.setAttribute('role', 'cell');
+            deltaCell.dataset.label = 'Change';
+            matrixDeltas[name] = deltaCell;
+            matrixRow.appendChild(metricName); matrixRow.appendChild(rawValue); matrixRow.appendChild(entryCell); matrixRow.appendChild(deltaCell); matrix.appendChild(matrixRow);
+          });
+          recordBody.appendChild(matrix);
+          fieldOrder.forEach(function (name) {
+            if (WORKBOOK_DELTA_FIELDS.indexOf(name) !== -1 || name === 'businessOutcome') return;
+            var f = WORKBOOK_FIELDS[name];
+            recordBody.appendChild(workbookEntryField(WORKBOOK_COMPARISON_LABELS[name] || f.label, name, enhanced[name], function (v) { enhanced[name] = v; }, f.cls));
+          });
+          // Heterogeneous instructional cases should be reported per paired row,
+          // not pooled into an overall statistic. Courses opt out explicitly;
+          // existing workbooks retain the aggregate by default.
+          if (String(spec.aggregate_summary) !== 'false') {
+            aggregate = comparisonAggregate(); recordBody.appendChild(aggregate);
+          }
+        } else {
+          var columns = document.createElement('div'); columns.className = 'measurement-columns';
+          var deltaBoxes = null;
+          var DELTA_FIELDS = ['completionSeconds', 'toolCalls', 'contextPercent'];
+          // Both the headline and the line under it have to be rewritten — updating
+          // only the small line would freeze the number at its first render.
+          function refreshDeltas() {
+            if (!deltaBoxes) return;
+            DELTA_FIELDS.forEach(function (name, i) {
+              var d = delta(raw[name], enhanced[name]);
+              deltaBoxes[i].querySelector('strong').textContent = d.headline;
+              deltaBoxes[i].querySelector('em').textContent = d.detail;
+            });
+          }
+          var base = document.createElement('article'); base.className = 'measurement-column';
+          var baseHeading = document.createElement('h5'); baseHeading.textContent = 'Lab ' + baselineLab + ' · ' + baselineName;
+          var baseCaption = document.createElement('p'); baseCaption.textContent = baselineServer;
+          base.appendChild(baseHeading); base.appendChild(baseCaption);
+          var rawMetrics = document.createElement('div'); rawMetrics.className = 'measurement-metrics';
+          rawMetrics.appendChild(metric('Completion time', raw.completionSeconds ? raw.completionSeconds + ' s' : ''));
+          rawMetrics.appendChild(metric('Tool calls', raw.toolCalls));
+          rawMetrics.appendChild(metric('Context used', raw.contextPercent ? raw.contextPercent + '%' : ''));
+          base.appendChild(rawMetrics);
+          // The earlier lab's answer text was the one thing the comparison never
+          // showed — so the lab that exists to compare two answers was hiding one of
+          // them. Capped and scrollable: these run to paragraphs.
+          writtenFields.forEach(function (name) {
+            var d = document.createElement('div');
+            d.className = 'measurement-readout' + (name === 'answerText' ? ' measurement-readout-long' : '');
+            var label = document.createElement('span');
+            label.textContent = name === 'answerText'
+              ? 'Answer text · Lab ' + baselineLab + ', verbatim'
+              : WORKBOOK_FIELDS[name].label;
+            var value = document.createElement('p'); text(value, name === 'businessOutcome' ? outcomeLabel(raw[name]) : raw[name]);
+            d.appendChild(label); d.appendChild(value); base.appendChild(d);
+          });
+          var target = document.createElement('article'); target.className = 'measurement-column';
+          var targetHeading = document.createElement('h5'); targetHeading.textContent = 'Lab ' + compareLab + ' · ' + compareName;
+          var targetCaption = document.createElement('p'); targetCaption.textContent = compareServer;
+          target.appendChild(targetHeading); target.appendChild(targetCaption);
+          var enhancedMetrics = document.createElement('div'); enhancedMetrics.className = 'measurement-entry measurement-entry-metrics';
+          enhancedMetrics.appendChild(field('Completion time', 'completionSeconds', enhanced.completionSeconds, 'e.g. 16.6 seconds', false, function (v) { enhanced.completionSeconds = v; refreshDeltas(); }, 'measurement-field-metric'));
+          enhancedMetrics.appendChild(field('Tool calls', 'toolCalls', enhanced.toolCalls, 'e.g. 2', false, function (v) { enhanced.toolCalls = v; refreshDeltas(); }, 'measurement-field-metric'));
+          enhancedMetrics.appendChild(field('Context used', 'contextPercent', enhanced.contextPercent, 'e.g. 14 (% of window)', false, function (v) { enhanced.contextPercent = v; refreshDeltas(); }, 'measurement-field-metric'));
+          target.appendChild(enhancedMetrics);
+          var deltas = document.createElement('div'); deltas.className = 'measurement-metrics';
+          deltas.appendChild(deltaMetric('Time', raw.completionSeconds, enhanced.completionSeconds));
+          deltas.appendChild(deltaMetric('Calls', raw.toolCalls, enhanced.toolCalls));
+          deltas.appendChild(deltaMetric('Context', raw.contextPercent, enhanced.contextPercent));
+          deltaBoxes = deltas.children;
+          target.appendChild(deltas);
+          fieldOrder.forEach(function (name) {
+            if (WORKBOOK_DELTA_FIELDS.indexOf(name) !== -1) return; // already above, as inputs
+            var f = WORKBOOK_FIELDS[name];
+            target.appendChild(workbookEntryField(WORKBOOK_COMPARISON_LABELS[name] || f.label, name, enhanced[name], function (v) { enhanced[name] = v; }, f.cls));
+          });
+          columns.appendChild(base); columns.appendChild(target); recordBody.appendChild(columns);
+        }
+        panel.appendChild(consoleGrid);
+      }
+      // Only the instance being typed into keeps its panel; the others rebuild so a
+      // value entered at one task is visible at the rest. Rebuilding the origin's
+      // panel would steal focus mid-keystroke.
+      store.subscribe(function (origin) {
+        if (saveState) saveState.textContent = store.writable ? 'Saved in this browser' : 'Could not save in this browser';
+        renderTabs();
+        if (origin !== root) renderPanel();
+      });
+      renderTabs(); renderPanel();
+      root.querySelectorAll('[data-measurement-run-index]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var next = Number(button.dataset.measurementRunIndex);
+          if (!Number.isInteger(next) || next < 0 || next >= spec.questions.length) return;
+          selectQuestion(next, false);
+        });
+      });
+      // Sidebar task links and the compact placeholder left at an absorbed phase
+      // must reveal the task before navigating; a hidden tab panel cannot be a
+      // useful anchor target on its own.
+      if (taskPanels.length) {
+        document.querySelectorAll('[data-target], [data-measurement-open-task]').forEach(function (link) {
+          var taskId = link.dataset.measurementOpenTask || String(link.dataset.target || '').replace(/^task-/, '');
+          spec.questions.forEach(function (question, i) {
+            if (!question.task || String(question.task) !== taskId) return;
+            link.addEventListener('click', function (event) {
+              event.preventDefault();
+              selectQuestion(i, false);
+              try { history.replaceState(null, '', '#task-' + taskId); } catch (_) {}
+            });
+          });
+        });
+      }
+    });
+  }
+
   function wireAll() {
     wirePhaseCollapse();
     wireNavCollapse();
@@ -3458,7 +4395,16 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
     wireSteps();
     wireSidebarResize();
     wireSidebarLinks();
+    wireMeasurementWorkbooks();
   }
+
+  // SCORM renders its Markdown after the deferred runtime has loaded. Inline
+  // bundles already contain the DOM; both paths need the same workbook wiring.
+  document.addEventListener('lab:rendered', function () {
+    workbookStores = Object.create(null);
+    wireSidebarLinks();
+    wireMeasurementWorkbooks();
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', wireAll);
@@ -3647,7 +4593,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
         <div class="timeline-num" aria-hidden="true">03</div>
       </li>
     </ol>
-        <p class="situation-framing">In this lab, you'll act as integration engineer for IDEA Brands — extending Maya's MCP server across Salesforce and Jira so her AI client can work a full customer issue without switching tabs. The lab data is synthetic and intentionally messy.</p>
+        <div class="situation-framing"><p>In this lab, you'll act as integration engineer for IDEA Brands — extending Maya's MCP server across Salesforce and Jira so her AI client can work a full customer issue without switching tabs. The lab data is synthetic and intentionally messy.</p></div>
         
       <aside class="persona-card">
         <div class="persona-avatar"><span>MO</span></div>
@@ -3703,6 +4649,8 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
             <aside class="co co-key" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></svg><div><p class="co-label">Pattern</p><div class="co-body"><p><strong>Cross-functional tool collection</strong></p><p>A business task rarely lives in one system. Extending the server with Salesforce (accounts, cases) and Jira (engineering tickets) turns a documentation assistant into a support assistant. The skill is curation: adding the right tools, describing them precisely, and removing the ones that overlap or distract.</p></div></div></aside>
           </header>
           
+          
+          
           <div class="phase-tasks">
       <article class="task task-v2 semantic-layout semantic-layout--guided-activity" data-semantic-class="guided-activity" data-guide-structure="task" id="task-1.1" data-task-id="1.1">
         <header class="task-head">
@@ -3710,11 +4658,11 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
           <h3 class="task-title">Re-scope the server instructions</h3>
         </header>
         <div class="task-body">
-          <p class="task-hook">Your server now does more than read docs — it'll touch customer accounts and engineering tickets. The server instructions have to say so, or the model keeps treating it as a Confluence-only assistant. Re-scope them first.</p>
+          <div class="task-hook"><p>Your server now does more than read docs — it'll touch customer accounts and engineering tickets. The server instructions have to say so, or the model keeps treating it as a Confluence-only assistant. Re-scope them first.</p></div>
           
       <section class="task-walkthrough semantic-layout semantic-layout--process-explanation" data-semantic-class="process-explanation" data-guide-structure="walkthrough">
         <div class="walkthrough-label">Overview</div>
-        <div class="walkthrough-body"><p>Download the Lab 2 instructions from FileStorage (<code>Tools &gt; FileStorage &gt; /Lab Assets/MCP-2/mcp-ex2-server-instructions.md</code>). On your Customer Support Hub server's <strong>Details</strong> tab, edit <strong>Server instruction</strong> and replace the Lab 1 text with the new multi-app version.</p>
+        <div class="walkthrough-body"><p>Download the Lab 2 instructions from FileStorage (<code>Platform → File Management → FileStorage &gt; /Lab Assets/MCP-2/mcp-ex2-server-instructions.md</code>). On your Customer Support Hub server's <strong>Details</strong> tab, edit <strong>Server instruction</strong> and replace the Lab 1 text with the new multi-app version.</p>
 
       <figure class="lab-shot">
         <img src="data:image/png;base64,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" alt="Editing the Server instruction for the multi-app scope" loading="eager">
@@ -3723,7 +4671,9 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </section>
     
           
+          
           <div class="config-card"><div class="card-label">Apply these values</div><div class="table-wrap"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>FileStorage path</td><td><code>/Lab Assets/MCP-2/mcp-ex2-server-instructions.md</code></td></tr><tr><td>Target</td><td>Server <strong>Details</strong> → Server instruction</td></tr><tr><td>Action</td><td>Replace Lab 1 instructions, save</td></tr></tbody></table></div></div>
+          
           
           <details class="task-do-it steps-block" open>
             <summary aria-label="Detailed steps — 4 steps">
@@ -3731,31 +4681,31 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
               <span class="do-it-meta" aria-hidden="true">4 steps</span>
             </summary>
             <div class="do-it-inner">
-      <p class="task-intent">The instructions are read by the LLM, not the person in chat. Broadening them — "this server spans Confluence, Salesforce, and Jira; always search before answering; confirm before writing" — is what makes the model consider the new tools at all.</p>
+      <div class="task-intent"><p>The instructions are read by the LLM, not the person in chat. Broadening them — "this server spans Confluence, Salesforce, and Jira; always search before answering; confirm before writing" — is what makes the model consider the new tools at all.</p></div>
       <div class="steps-inner"><ul class="steps">
       <li class="step" data-task="1.1">
         <label class="step-toggle"><span class="step-num">1.1.1</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Open <strong>Tools &gt; FileStorage</strong> and navigate to <code>/Lab Assets/MCP-2/</code>.</span>
+        <div class="step-body"><p>Open <strong>Platform → File Management → FileStorage</strong> and navigate to <code>/Lab Assets/MCP-2/</code>.</p></div>
         
       </li>
       <li class="step" data-task="1.1">
         <label class="step-toggle"><span class="step-num">1.1.2</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Download <code>mcp-ex2-server-instructions.md</code>.</span>
+        <div class="step-body"><p>Download <code>mcp-ex2-server-instructions.md</code>.</p></div>
         
       </li>
       <li class="step" data-task="1.1">
         <label class="step-toggle"><span class="step-num">1.1.3</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Open your <strong>Customer Support Hub</strong> server and, on the <strong>Details</strong> tab, click <strong>Edit</strong> on <strong>Server instruction</strong>.</span>
+        <div class="step-body"><p>Open your <strong>Customer Support Hub</strong> server and, on the <strong>Details</strong> tab, click <strong>Edit</strong> on <strong>Server instruction</strong>.</p></div>
         
       </li>
       <li class="step" data-task="1.1">
         <label class="step-toggle"><span class="step-num">1.1.4</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Replace the existing text with the Lab 2 instructions and save.</span>
+        <div class="step-body"><p>Replace the existing text with the Lab 2 instructions and save.</p></div>
         
       </li></ul></div>
     </div>
           </details>
-          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><span class="verifier-prose">Verify the Server instruction describes a multi-system support assistant spanning Confluence, Salesforce, and Jira.</span></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
+          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><div class="verifier-prose"><p>Verify the Server instruction describes a multi-system support assistant spanning Confluence, Salesforce, and Jira.</p></div></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
           
         </div>
       </article>
@@ -3767,7 +4717,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
           <h3 class="task-title">Add the cross-system tools</h3>
         </header>
         <div class="task-body">
-          <p class="task-hook">Your project already contains six multi-application tools wired to Salesforce and Jira — account lookups, support requests, comments. They are not on the server yet. Add them to the Customer Support Hub you built in Lab 1.</p>
+          <div class="task-hook"><p>Your project already contains six multi-application tools wired to Salesforce and Jira — account lookups, support requests, comments. They are not on the server yet. Add them to the Customer Support Hub you built in Lab 1.</p></div>
           
       <section class="task-walkthrough semantic-layout semantic-layout--process-explanation" data-semantic-class="process-explanation" data-guide-structure="walkthrough">
         <div class="walkthrough-label">Overview</div>
@@ -3780,7 +4730,9 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </section>
     
           
+          
           <div class="config-card"><div class="card-label">Apply these values</div><div class="table-wrap"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Section</td><td>Server Details → Tools</td></tr><tr><td>Action</td><td>Add tools → Add from this project</td></tr><tr><td>Selection</td><td>All 6 Salesforce / Jira tools</td></tr><tr><td>Examples</td><td><code>get_account_info</code>, <code>search_accounts</code>, <code>create_support_request</code>, <code>get_support_request_details</code>, <code>add_support_request_comments</code>, <code>search_support_requests</code></td></tr></tbody></table></div></div>
+          
           
           <details class="task-do-it steps-block" open>
             <summary aria-label="Detailed steps — 4 steps">
@@ -3788,21 +4740,21 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
               <span class="do-it-meta" aria-hidden="true">4 steps</span>
             </summary>
             <div class="do-it-inner">
-      <p class="task-intent">These tools are pre-built recipes exposed as MCP functions. Adding them is what gives the AI client a way to act in Salesforce and Jira, not only read Confluence.</p>
+      <div class="task-intent"><p>These tools are pre-built recipes exposed as MCP functions. Adding them is what gives the AI client a way to act in Salesforce and Jira, not only read Confluence.</p></div>
       <div class="steps-inner"><ul class="steps">
       <li class="step" data-task="1.2">
         <label class="step-toggle"><span class="step-num">1.2.1</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">On the server <strong>Details</strong> tab, locate the <strong>Tools</strong> section and click <strong>Add tools</strong>.</span>
+        <div class="step-body"><p>On the server <strong>Details</strong> tab, locate the <strong>Tools</strong> section and click <strong>Add tools</strong>.</p></div>
         
       </li>
       <li class="step" data-task="1.2">
         <label class="step-toggle"><span class="step-num">1.2.2</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Choose <strong>Add from this project</strong>.</span>
+        <div class="step-body"><p>Choose <strong>Add from this project</strong>.</p></div>
         
       </li>
       <li class="step" data-task="1.2">
         <label class="step-toggle"><span class="step-num">1.2.3</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Select all the available tools (tick the project checkbox to select the whole set).</span>
+        <div class="step-body"><p>Select all the available tools (tick the project checkbox to select the whole set).</p></div>
         
       </li><li class="step-aside" data-kind="image">
       <figure class="lab-shot">
@@ -3811,12 +4763,12 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </figure></li>
       <li class="step" data-task="1.2">
         <label class="step-toggle"><span class="step-num">1.2.4</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Click <strong>Add tools</strong>.</span>
+        <div class="step-body"><p>Click <strong>Add tools</strong>.</p></div>
         
       </li></ul></div>
     </div>
           </details>
-          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><span class="verifier-prose">Verify all six Salesforce and Jira tools appear in the server's Tools list alongside the Confluence ones.</span></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
+          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><div class="verifier-prose"><p>Verify all six Salesforce and Jira tools appear in the server's Tools list alongside the Confluence ones.</p></div></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
           
         </div>
       </article>
@@ -3828,7 +4780,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
           <h3 class="task-title">Curate the tool set</h3>
         </header>
         <div class="task-body">
-          <p class="task-hook">More tools isn't better. Two of the pre-built server's Confluence tools — archiving and label-deletion — aren't part of a support workflow and only give the model wrong turns to take. And one new tool, <code>get_account_info</code>, needs a description that says when <em>not</em> to use it. Curate.</p>
+          <div class="task-hook"><p>More tools isn't better. Two of the pre-built server's Confluence tools — archiving and label-deletion — aren't part of a support workflow and only give the model wrong turns to take. And one new tool, <code>get_account_info</code>, needs a description that says when <em>not</em> to use it. Curate.</p></div>
           
       <section class="task-walkthrough semantic-layout semantic-layout--process-explanation" data-semantic-class="process-explanation" data-guide-structure="walkthrough">
         <div class="walkthrough-label">Overview</div>
@@ -3840,8 +4792,10 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </figure></div>
       </section>
     
+          
           <aside class="co co-note" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><div><p class="co-label">Note</p><div class="co-body"><p><strong>search vs get</strong></p><p><code>search_accounts</code> finds an account when you only have a name; <code>get_account_info</code> pulls the full picture once you have an ID. They look similar and the model will confuse them unless the descriptions say which is which — and which to reach for first. That's the whole point of a good description.</p></div></div></aside>
           <div class="config-card"><div class="card-label">Apply these values</div><div class="table-wrap"><table><thead><tr><th>Tool</th><th>Action</th></tr></thead><tbody><tr><td><code>get_account_info</code></td><td>Add description (below)</td></tr><tr><td><code>archive_page</code></td><td>Remove from server</td></tr><tr><td><code>delete_label</code></td><td>Remove from server</td></tr></tbody></table></div></div>
+          
           
           <details class="task-do-it steps-block" open>
             <summary aria-label="Detailed steps — 4 steps">
@@ -3849,16 +4803,16 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
               <span class="do-it-meta" aria-hidden="true">4 steps</span>
             </summary>
             <div class="do-it-inner">
-      <p class="task-intent">Curation is the real move here: one sharper description so the model stops confusing <code>get_account_info</code> with <code>search_accounts</code>, and two fewer tools so it has fewer wrong turns to take. Both are design decisions, not busywork.</p>
+      <div class="task-intent"><p>Curation is the real move here: one sharper description so the model stops confusing <code>get_account_info</code> with <code>search_accounts</code>, and two fewer tools so it has fewer wrong turns to take. Both are design decisions, not busywork.</p></div>
       <div class="steps-inner"><ul class="steps">
       <li class="step" data-task="1.3">
         <label class="step-toggle"><span class="step-num">1.3.1</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">In the Tools list, find <code>get_account_info</code> and click the pencil to <strong>Edit tool description</strong>.</span>
+        <div class="step-body"><p>In the Tools list, find <code>get_account_info</code> and click the pencil to <strong>Edit tool description</strong>.</p></div>
         
       </li>
       <li class="step" data-task="1.3">
         <label class="step-toggle"><span class="step-num">1.3.2</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Set the description to: <code>Retrieve comprehensive information about a customer account including contacts, open support requests, and opportunities. Use when you have an account ID and need the complete picture of the customer relationship. When NOT to use: if searching for an account by name, use search_accounts first to get the account ID.</code></span>
+        <div class="step-body"><p>Set the description to: <code>Retrieve comprehensive information about a customer account including contacts, open support requests, and opportunities. Use when you have an account ID and need the complete picture of the customer relationship. When NOT to use: if searching for an account by name, use search_accounts first to get the account ID.</code></p></div>
         
       </li><li class="step-aside" data-kind="image">
       <figure class="lab-shot">
@@ -3867,12 +4821,12 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </figure></li>
       <li class="step" data-task="1.3">
         <label class="step-toggle"><span class="step-num">1.3.3</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Save the description.</span>
+        <div class="step-body"><p>Save the description.</p></div>
         
       </li>
       <li class="step" data-task="1.3">
         <label class="step-toggle"><span class="step-num">1.3.4</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">In the Tools list, select <code>archive_page</code> and <code>delete_label</code> and choose <strong>Remove tools</strong>.</span>
+        <div class="step-body"><p>In the Tools list, select <code>archive_page</code> and <code>delete_label</code> and choose <strong>Remove tools</strong>.</p></div>
         
       </li><li class="step-aside" data-kind="image">
       <figure class="lab-shot">
@@ -3881,7 +4835,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </figure></li></ul></div>
     </div>
           </details>
-          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><span class="verifier-prose">Verify the Tools list shows the curated set: <code>get_account_info</code> carries its new description, and <code>archive_page</code> and <code>delete_label</code> are gone.</span></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
+          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><div class="verifier-prose"><p>Verify the Tools list shows the curated set: <code>get_account_info</code> carries its new description, and <code>archive_page</code> and <code>delete_label</code> are gone.</p></div></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
           
         </div>
       </article>
@@ -3893,7 +4847,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
           <h3 class="task-title">Force the client to re-fetch</h3>
         </header>
         <div class="task-body">
-          <p class="task-hook">You changed the server, but LibreChat is holding a cached copy of its tools and instructions. Until you reconnect, it's reasoning over yesterday's server. Force a re-fetch.</p>
+          <div class="task-hook"><p>You changed the server, but LibreChat is holding a cached copy of its tools and instructions. Until you reconnect, it's reasoning over yesterday's server. Force a re-fetch.</p></div>
           
       <section class="task-walkthrough semantic-layout semantic-layout--process-explanation" data-semantic-class="process-explanation" data-guide-structure="walkthrough">
         <div class="walkthrough-label">Overview</div>
@@ -3907,7 +4861,9 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </section>
     
           
+          
           <div class="config-card"><div class="card-label">Apply these values</div><div class="table-wrap"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Path</td><td>LibreChat → MCP Settings → <code>YourName MCP</code></td></tr><tr><td>Action</td><td>Reconnect the server</td></tr></tbody></table></div></div>
+          
           
           <details class="task-do-it steps-block" open>
             <summary aria-label="Detailed steps — 4 steps">
@@ -3915,31 +4871,31 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
               <span class="do-it-meta" aria-hidden="true">4 steps</span>
             </summary>
             <div class="do-it-inner">
-      <p class="task-intent">The client caches the server's surface for speed. Reconnecting is the explicit "re-read the contract" action — make it muscle memory for the rest of the lab.</p>
+      <div class="task-intent"><p>The client caches the server's surface for speed. Reconnecting is the explicit "re-read the contract" action — make it muscle memory for the rest of the lab.</p></div>
       <div class="steps-inner"><ul class="steps">
       <li class="step" data-task="1.4">
         <label class="step-toggle"><span class="step-num">1.4.1</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">In LibreChat, open <strong>MCP Settings</strong> from the left sidebar.</span>
+        <div class="step-body"><p>In LibreChat, open <strong>MCP Settings</strong> from the left sidebar.</p></div>
         
       </li>
       <li class="step" data-task="1.4">
         <label class="step-toggle"><span class="step-num">1.4.2</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Find <code>YourName MCP</code> in your server list.</span>
+        <div class="step-body"><p>Find <code>YourName MCP</code> in your server list.</p></div>
         
       </li>
       <li class="step" data-task="1.4">
         <label class="step-toggle"><span class="step-num">1.4.3</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Reconnect the server so LibreChat re-fetches its tools and instructions.</span>
+        <div class="step-body"><p>Reconnect the server so LibreChat re-fetches its tools and instructions.</p></div>
         
       </li>
       <li class="step" data-task="1.4">
         <label class="step-toggle"><span class="step-num">1.4.4</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Start a <strong>new chat</strong> and select the server so the conversation uses the refreshed surface.</span>
+        <div class="step-body"><p>Start a <strong>new chat</strong> and select the server so the conversation uses the refreshed surface.</p></div>
         
       </li></ul></div>
     </div>
           </details>
-          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><span class="verifier-prose">Verify asking the server what it can do now lists the Salesforce and Jira capabilities, not only Confluence.</span></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
+          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><div class="verifier-prose"><p>Verify asking the server what it can do now lists the Salesforce and Jira capabilities, not only Confluence.</p></div></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
           
         </div>
       </article>
@@ -3955,6 +4911,8 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
             <aside class="co co-key" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></svg><div><p class="co-label">Pattern</p><div class="co-body"><p><strong>Multi-tool reasoning</strong></p><p>Given one natural-language request, the client decides which tools to call, in what order, passing outputs between them — search an account, find its open case, write an update. You don't script the chain; the model plans it from your tool descriptions. The job report and logs are how you see the plan it actually ran.</p></div></div></aside>
           </header>
           
+          
+          
           <div class="phase-tasks">
       <article class="task task-v2 semantic-layout semantic-layout--guided-activity" data-semantic-class="guided-activity" data-guide-structure="task" id="task-2.1" data-task-id="2.1">
         <header class="task-head">
@@ -3962,7 +4920,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
           <h3 class="task-title">Run a cross-system request</h3>
         </header>
         <div class="task-body">
-          <p class="task-hook">Here's the payoff. One plain-English request — find a customer's open case and update it — should make the AI client search Salesforce for the account, find the open request, and write a comment, all in one turn. You don't script the chain; the model plans it.</p>
+          <div class="task-hook"><p>Here's the payoff. One plain-English request — find a customer's open case and update it — should make the AI client search Salesforce for the account, find the open request, and write a comment, all in one turn. You don't script the chain; the model plans it.</p></div>
           
       <section class="task-walkthrough semantic-layout semantic-layout--process-explanation" data-semantic-class="process-explanation" data-guide-structure="walkthrough">
         <div class="walkthrough-label">Overview</div>
@@ -3975,7 +4933,9 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </section>
     
           
+          
           <div class="config-card config-card--prompts"><div class="card-label">Try these</div><div class="table-wrap"><table><thead><tr><th>Prompt</th><th>What it exercises</th></tr></thead><tbody><tr><td><code>I'm on with CyberCore Technologies. Find their open request and add an update stating it's starting to affect their revenue.</code></td><td>account search → request lookup → comment write</td></tr><tr><td><code>Pull DataStream Analytics, Quantum Innovations, and CyberCore Technologies support requests. Recommend a prioritization based on our SOPs.</code></td><td>multi-account + Confluence</td></tr><tr><td><code>Find all Synergy Technologies cases, link me to the SOP that best matches each issue, and suggest next steps.</code></td><td>cross-system synthesis</td></tr><tr><td><code>Look at the current requests for Prism Technologies and tell me which docs would be most useful.</code></td><td>case → doc match</td></tr></tbody></table></div></div>
+          
           
           <details class="task-do-it steps-block">
             <summary aria-label="Detailed steps — 4 steps">
@@ -3983,31 +4943,31 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
               <span class="do-it-meta" aria-hidden="true">4 steps</span>
             </summary>
             <div class="do-it-inner">
-      <p class="task-intent">This is multi-tool reasoning: the client passes the account it found into the case lookup, then into the comment write — a plan built from your tool descriptions, which is why Lab 3 exists.</p>
+      <div class="task-intent"><p>This is multi-tool reasoning: the client passes the account it found into the case lookup, then into the comment write — a plan built from your tool descriptions, which is why Lab 3 exists.</p></div>
       <div class="steps-inner"><ul class="steps">
       <li class="step" data-task="2.1">
         <label class="step-toggle"><span class="step-num">2.1.1</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Start a <strong>new chat</strong> and select <code>YourName MCP</code> (a fresh context avoids priming).</span>
+        <div class="step-body"><p>Start a <strong>new chat</strong> and select <code>YourName MCP</code> (a fresh context avoids priming).</p></div>
         
       </li>
       <li class="step" data-task="2.1">
         <label class="step-toggle"><span class="step-num">2.1.2</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Send the CyberCore prompt above.</span>
+        <div class="step-body"><p>Send the CyberCore prompt above.</p></div>
         
       </li>
       <li class="step" data-task="2.1">
         <label class="step-toggle"><span class="step-num">2.1.3</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Watch the tool calls: an account search, a request lookup, then a comment write.</span>
+        <div class="step-body"><p>Watch the tool calls: an account search, a request lookup, then a comment write.</p></div>
         
       </li>
       <li class="step" data-task="2.1">
         <label class="step-toggle"><span class="step-num">2.1.4</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Hold off on the harder prompts for now — read the evidence for the chain you triggered in the next two tasks first, then come back and explore.</span>
+        <div class="step-body"><p>Hold off on the harder prompts for now — read the evidence for the chain you triggered in the next two tasks first, then come back and explore.</p></div>
         
       </li></ul></div>
     </div>
           </details>
-          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><span class="verifier-prose">Verify LibreChat finds CyberCore's open request and posts your revenue-impact comment — you'll confirm it end to end in the job report in the next task.</span></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
+          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><div class="verifier-prose"><p>Verify LibreChat finds CyberCore's open request and posts your revenue-impact comment — you'll confirm it end to end in the job report in the next task.</p></div></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
           
         </div>
       </article>
@@ -4019,7 +4979,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
           <h3 class="task-title">See what the tool actually did</h3>
         </header>
         <div class="task-body">
-          <p class="task-hook">The chat shows you the answer; the job report shows you the work. Every tool call is a recipe job you can open, step through, and inspect — inputs, outputs, the data that moved between systems.</p>
+          <div class="task-hook"><p>The chat shows you the answer; the job report shows you the work. Every tool call is a recipe job you can open, step through, and inspect — inputs, outputs, the data that moved between systems.</p></div>
           
       <section class="task-walkthrough semantic-layout semantic-layout--process-explanation" data-semantic-class="process-explanation" data-guide-structure="walkthrough">
         <div class="walkthrough-label">Overview</div>
@@ -4032,7 +4992,9 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </section>
     
           
+          
           <div class="config-card"><div class="card-label">Apply these values</div><div class="table-wrap"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Location</td><td><code>WOW##_MCP</code> → Customer Support Hub folder</td></tr><tr><td>Open</td><td>A tool skill (e.g. <code>search_pages</code>) → Jobs</td></tr><tr><td>Inspect</td><td>A recent job → step inputs/outputs → Expand data</td></tr></tbody></table></div></div>
+          
           
           <details class="task-do-it steps-block">
             <summary aria-label="Detailed steps — 5 steps">
@@ -4040,26 +5002,26 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
               <span class="do-it-meta" aria-hidden="true">5 steps</span>
             </summary>
             <div class="do-it-inner">
-      <p class="task-intent">The job report is your ground truth. When the chat's answer is surprising, this is where you confirm what the tool actually received and returned — before you blame the model.</p>
+      <div class="task-intent"><p>The job report is your ground truth. When the chat's answer is surprising, this is where you confirm what the tool actually received and returned — before you blame the model.</p></div>
       <div class="steps-inner"><ul class="steps">
       <li class="step" data-task="2.2">
         <label class="step-toggle"><span class="step-num">2.2.1</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">In your project, open the <strong>Customer Support Hub</strong> folder.</span>
+        <div class="step-body"><p>In your project, open the <strong>Customer Support Hub</strong> folder.</p></div>
         
       </li>
       <li class="step" data-task="2.2">
         <label class="step-toggle"><span class="step-num">2.2.2</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Click a tool skill such as <code>search_pages</code> to view its <strong>Jobs</strong>.</span>
+        <div class="step-body"><p>Click a tool skill such as <code>search_pages</code> to view its <strong>Jobs</strong>.</p></div>
         
       </li>
       <li class="step" data-task="2.2">
         <label class="step-toggle"><span class="step-num">2.2.3</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Open a recent job from the list.</span>
+        <div class="step-body"><p>Open a recent job from the list.</p></div>
         
       </li>
       <li class="step" data-task="2.2">
         <label class="step-toggle"><span class="step-num">2.2.4</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Click individual steps and toggle their inputs and outputs.</span>
+        <div class="step-body"><p>Click individual steps and toggle their inputs and outputs.</p></div>
         
       </li><li class="step-aside" data-kind="image">
       <figure class="lab-shot">
@@ -4068,12 +5030,12 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </figure></li>
       <li class="step" data-task="2.2">
         <label class="step-toggle"><span class="step-num">2.2.5</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Use <strong>Expand data</strong> to see the full request and response payloads.</span>
+        <div class="step-body"><p>Use <strong>Expand data</strong> to see the full request and response payloads.</p></div>
         
       </li></ul></div>
     </div>
           </details>
-          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><span class="verifier-prose">Verify you can point to the exact input a tool received and the exact output it returned for a call you triggered from LibreChat.</span></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
+          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><div class="verifier-prose"><p>Verify you can point to the exact input a tool received and the exact output it returned for a call you triggered from LibreChat.</p></div></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
           
         </div>
       </article>
@@ -4085,7 +5047,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
           <h3 class="task-title">Trace a call through the logs</h3>
         </header>
         <div class="task-body">
-          <p class="task-hook">Job reports show one recipe's runs. Logs show every MCP call across the server — the system of record for compliance, analytics, and alerting. Learn to filter them to the call you care about.</p>
+          <div class="task-hook"><p>Job reports show one recipe's runs. Logs show every MCP call across the server — the system of record for compliance, analytics, and alerting. Learn to filter them to the call you care about.</p></div>
           
       <section class="task-walkthrough semantic-layout semantic-layout--process-explanation" data-semantic-class="process-explanation" data-guide-structure="walkthrough">
         <div class="walkthrough-label">Overview</div>
@@ -4098,7 +5060,9 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
       </section>
     
           
+          
           <div class="config-card"><div class="card-label">Apply these values</div><div class="table-wrap"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Entry point</td><td>Job report → View log entries</td></tr><tr><td>Default filter</td><td>Job ID (one call)</td></tr><tr><td>Broaden</td><td>Clear Job ID, filter by Recipe ID</td></tr></tbody></table></div></div>
+          
           
           <details class="task-do-it steps-block">
             <summary aria-label="Detailed steps — 4 steps">
@@ -4106,31 +5070,31 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
               <span class="do-it-meta" aria-hidden="true">4 steps</span>
             </summary>
             <div class="do-it-inner">
-      <p class="task-intent">Logs are the durable, exportable record. In production they're streamed off-platform; here, learn the filter moves — Job ID for one call, Recipe ID for the tool's whole history.</p>
+      <div class="task-intent"><p>Logs are the durable, exportable record. In production they're streamed off-platform; here, learn the filter moves — Job ID for one call, Recipe ID for the tool's whole history.</p></div>
       <div class="steps-inner"><ul class="steps">
       <li class="step" data-task="2.3">
         <label class="step-toggle"><span class="step-num">2.3.1</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">In an open job report, click <strong>View log entries</strong> on the right.</span>
+        <div class="step-body"><p>In an open job report, click <strong>View log entries</strong> on the right.</p></div>
         
       </li>
       <li class="step" data-task="2.3">
         <label class="step-toggle"><span class="step-num">2.3.2</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Note the logs default to a filter for that specific Job ID.</span>
+        <div class="step-body"><p>Note the logs default to a filter for that specific Job ID.</p></div>
         
       </li>
       <li class="step" data-task="2.3">
         <label class="step-toggle"><span class="step-num">2.3.3</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Clear the <strong>Job ID</strong> filter and add a <strong>Recipe ID</strong> filter to see all calls for that tool.</span>
+        <div class="step-body"><p>Clear the <strong>Job ID</strong> filter and add a <strong>Recipe ID</strong> filter to see all calls for that tool.</p></div>
         
       </li>
       <li class="step" data-task="2.3">
         <label class="step-toggle"><span class="step-num">2.3.4</span><input type="checkbox" class="step-check" aria-label="Mark step complete"></label>
-        <span class="step-body">Read a log entry's <code>message_type</code> and payload to see the tool call recorded end to end.</span>
+        <div class="step-body"><p>Read a log entry's <code>message_type</code> and payload to see the tool call recorded end to end.</p></div>
         
       </li></ul></div>
     </div>
           </details>
-          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><span class="verifier-prose">Verify you can switch between a single-call view (Job ID) and a whole-tool view (Recipe ID) and read the <code>tool_call</code> log entries.</span></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
+          <aside class="verifier semantic-layout semantic-layout--decision-checkpoint" data-semantic-class="decision-checkpoint" data-guide-structure="verifier"><div class="verifier-prose"><p>Verify you can switch between a single-call view (Job ID) and a whole-tool view (Recipe ID) and read the <code>tool_call</code> log entries.</p></div></aside><button aria-pressed="false" tabindex="0" role="button" class="verify-checkall" type="button"><span class="verify-checkall-box"></span><span class="verify-checkall-label">Mark task complete</span></button>
           
         </div>
       </article>
@@ -4596,7 +5560,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
         var hookEl = task.querySelector('.task-hook');
         if (hookEl) body.appendChild(hookEl.cloneNode(true));
 
-        var details = task.querySelector('details.task-do-it, details');
+        var details = task.querySelector('details.task-do-it') || task.querySelector('details');
         if (details) {
           var intentEl = details.querySelector('.task-intent, [class*="intent-body"], .intent');
           if (intentEl) {
@@ -4753,7 +5717,10 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
     main.appendChild(colophon);
 
     // Chrome's print engine forces open <details> visible regardless of display:none
-    main.querySelectorAll('details.task-do-it').forEach(function (d) {
+    // `details.reveal` is included deliberately: its whole purpose is content the
+    // learner must not read by default, and a printed copy that unfolds it is an
+    // answer key.
+    main.querySelectorAll('details.task-do-it, details.reveal').forEach(function (d) {
       d.setAttribute('data-was-open', d.open ? '1' : '0');
       d.removeAttribute('open');
     });
@@ -4765,7 +5732,7 @@ html.nav-collapsed .shell{grid-template-columns:1fr;}
     if (main) {
       removeExerciseCrossLinks(main);
       clearActWatermarks(main);
-      main.querySelectorAll('details.task-do-it[data-was-open]').forEach(function (d) {
+      main.querySelectorAll('details.task-do-it[data-was-open], details.reveal[data-was-open]').forEach(function (d) {
         if (d.getAttribute('data-was-open') === '1') d.setAttribute('open', '');
         d.removeAttribute('data-was-open');
       });
